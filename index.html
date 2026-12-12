@@ -221,6 +221,15 @@
       color: #fa5c5c;
     }
 
+    .wii-channel.radiohead-channel .channel-banner-label {
+      background: #ffffff;
+      border-top: 1px solid #e2e2e2;
+    }
+
+    .wii-channel.radiohead-channel .channel-banner-label h3 {
+      color: #1c7fa6;
+    }
+
     .wii-bottom-bar {
       height: 112px;
       flex-shrink: 0;
@@ -693,6 +702,206 @@
       font-weight: 700;
     }
 
+    /* ==================== ДИАЛОГ RADIOHEAD AI ==================== */
+    .wii-ai-dialog-window {
+      width: 100%;
+      max-width: 780px;
+      height: min(86vh, 660px);
+      background-color: #efefef;
+      background-image: repeating-linear-gradient(
+        0deg,
+        #f2f2f2 0px,
+        #f2f2f2 2px,
+        #e7e7e7 2px,
+        #e7e7e7 4px
+      );
+      border: 3px solid #38b6e6;
+      border-radius: 26px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 2px 0 #ffffff;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      text-align: left;
+    }
+
+    .wii-ai-topbar {
+      background: linear-gradient(180deg, #ffffff 0%, #e5e5e5 100%);
+      border-bottom: 2px solid #c9c9c9;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .wii-ai-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .wii-ai-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid #38b6e6;
+      object-fit: cover;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .wii-ai-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #2b2b2b;
+      line-height: 1.15;
+    }
+
+    .wii-ai-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1c7fa6;
+    }
+
+    .wii-ai-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wii-ai-param {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #ffffff;
+      border: 2px solid #c6c6c6;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #444444;
+    }
+
+    .wii-ai-param input {
+      width: 54px;
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 800;
+      color: #1c7fa6;
+      text-align: right;
+      outline: none;
+      user-select: text;
+    }
+
+    .wii-ai-messages {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wii-ai-bubble {
+      max-width: 86%;
+      background: #ffffff;
+      border: 2px solid #c8c8c8;
+      border-radius: 18px;
+      padding: 12px 16px;
+      box-shadow: inset 0 1px 0 #ffffff, 0 2px 5px rgba(0, 0, 0, 0.06);
+      user-select: text;
+    }
+
+    .wii-ai-bubble.user {
+      align-self: flex-end;
+      border-color: #38b6e6;
+      background: #f0faff;
+    }
+
+    .wii-ai-bubble.ai {
+      align-self: flex-start;
+    }
+
+    .wii-ai-bubble.error {
+      align-self: flex-start;
+      border-color: #d9534f;
+      background: #fff5f5;
+    }
+
+    .wii-ai-role {
+      font-size: 12px;
+      font-weight: 800;
+      color: #229ed9;
+      margin-bottom: 4px;
+    }
+
+    .wii-ai-bubble.user .wii-ai-role {
+      color: #1a6d91;
+    }
+
+    .wii-ai-bubble.error .wii-ai-role {
+      color: #c93b3b;
+    }
+
+    .wii-ai-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: #2f2f2f;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .wii-ai-composer {
+      background: #e9e9e9;
+      border-top: 2px solid #d0d0d0;
+      padding: 12px 20px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+
+    .wii-ai-input {
+      flex: 1;
+      min-height: 48px;
+      max-height: 110px;
+      resize: vertical;
+      border: 2px solid #c6c6c6;
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #2b2b2b;
+      background: #ffffff;
+      user-select: text;
+      outline: none;
+    }
+
+    .wii-ai-input:focus {
+      border-color: #38b6e6;
+    }
+
+    .wii-ai-send-btn {
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: 3px solid #38b6e6;
+      background: linear-gradient(180deg, #ffffff 0%, #dff3fc 100%);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12), inset 0 1px 0 #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      color: #1c7fa6;
+      flex-shrink: 0;
+    }
+
+    .wii-ai-send-btn:disabled {
+      opacity: 0.6;
+    }
+
     #wii-press-overlay {
       position: fixed;
       inset: 0;
@@ -932,19 +1141,22 @@
       font-size: 13px;
     }
 
-    body.mobile-mode .wii-board-window {
+    body.mobile-mode .wii-board-window,
+    body.mobile-mode .wii-ai-dialog-window {
       height: 92dvh;
       max-height: none;
       border-radius: 20px;
     }
 
-    body.mobile-mode .wii-board-topbar {
+    body.mobile-mode .wii-board-topbar,
+    body.mobile-mode .wii-ai-topbar {
       padding: 10px 14px;
       flex-wrap: wrap;
       gap: 8px;
     }
 
-    body.mobile-mode .wii-board-title {
+    body.mobile-mode .wii-board-title,
+    body.mobile-mode .wii-ai-title {
       font-size: 17px;
     }
 
@@ -965,13 +1177,16 @@
       font-size: 13px;
     }
 
-    body.mobile-mode .wii-board-content {
+    body.mobile-mode .wii-board-content,
+    body.mobile-mode .wii-ai-messages {
       padding: 12px;
     }
 
-    body.mobile-mode .wii-memo-card {
+    body.mobile-mode .wii-memo-card,
+    body.mobile-mode .wii-ai-bubble {
       padding: 12px 14px;
       border-radius: 15px;
+      max-width: 94%;
     }
 
     body.mobile-mode .wii-board-footer {
@@ -981,6 +1196,15 @@
     body.mobile-mode .wii-board-footer .wii-back-btn {
       padding: 8px 20px;
       font-size: 15px;
+    }
+
+    body.mobile-mode .wii-ai-composer {
+      padding: 10px 12px;
+    }
+
+    body.mobile-mode .wii-ai-send-btn {
+      padding: 10px 16px;
+      font-size: 14px;
     }
 
     body.mobile-mode .wii-press-card {
@@ -1102,7 +1326,13 @@
         </div>
       </a>
 
-      <div class="wii-channel empty"><span>Wii</span></div>
+      <a href="#radiohead-ai" class="wii-channel active has-banner radiohead-channel" style="background-image: url('gfx/radiohead.png');">
+        <div class="channel-banner-label">
+          <h3>Radiohead AI</h3>
+          <p>Чат с нейросетью</p>
+        </div>
+      </a>
+
       <div class="wii-channel empty"><span>Wii</span></div>
     </div>
 
@@ -1119,6 +1349,49 @@
       <button type="button" class="wii-round-btn" id="wii-mail-btn" title="Доска сообщений Wii">
         <span>✉</span>
       </button>
+    </div>
+  </div>
+
+  <!-- Диалоговое окно канала Radiohead AI -->
+  <div class="wii-modal" id="wii-radiohead-modal" role="dialog" aria-modal="true" aria-labelledby="radiohead-modal-title">
+    <div class="wii-ai-dialog-window">
+      <div class="wii-ai-topbar">
+        <div class="wii-ai-brand">
+          <img class="wii-ai-thumb" src="gfx/radiohead.png" alt="Radiohead AI">
+          <div>
+            <div class="wii-ai-title" id="radiohead-modal-title">Radiohead AI</div>
+            <div class="wii-ai-sub">huggingartists/radiohead</div>
+          </div>
+        </div>
+
+        <div class="wii-ai-controls">
+          <label class="wii-ai-param" title="Максимальная длина ответа">
+            <span>Токены</span>
+            <input type="number" id="ai-max-tokens" min="10" max="200" step="10" value="60">
+          </label>
+          <label class="wii-ai-param" title="Температура генерации">
+            <span>Temp</span>
+            <input type="number" id="ai-temperature" min="0.1" max="1.5" step="0.05" value="0.85">
+          </label>
+          <button type="button" class="wii-pill-btn secondary" id="ai-clear-btn">Очистить</button>
+        </div>
+      </div>
+
+      <div class="wii-ai-messages" id="ai-messages-list">
+        <div class="wii-ai-bubble ai">
+          <div class="wii-ai-role">Radiohead AI</div>
+          <div class="wii-ai-text">Напиши строчку или фразу, чтобы продолжить её в стиле Radiohead.</div>
+        </div>
+      </div>
+
+      <form class="wii-ai-composer" id="ai-chat-form">
+        <textarea class="wii-ai-input" id="ai-prompt-input" rows="2" placeholder="Введите сообщение..."></textarea>
+        <button type="submit" class="wii-ai-send-btn" id="ai-send-btn">Отправить</button>
+      </form>
+
+      <div class="wii-board-footer">
+        <button type="button" class="wii-back-btn" id="radiohead-close">Меню Wii</button>
+      </div>
     </div>
   </div>
 
@@ -1253,6 +1526,7 @@
     (function () {
       const SUPABASE_URL = 'https://chfqmuhxrozvmcbpsvnc.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_x6-IrT-Wb-mOjPOeGyeEmw__-Yw0u3T';
+      const RADIOHEAD_API_URL = 'https://laughing-warrant-known-george.trycloudflare.com/api/generate';
 
       const isSupabaseConfigured =
         SUPABASE_URL.startsWith('https://') &&
@@ -1529,6 +1803,9 @@
       const fadeOverlay = document.getElementById('wii-fade-overlay');
       const devbuildModal = document.getElementById('wii-devbuild-modal');
       const devbuildClose = document.getElementById('devbuild-close');
+      const radioheadModal = document.getElementById('wii-radiohead-modal');
+      const radioheadClose = document.getElementById('radiohead-close');
+      const aiPromptInput = document.getElementById('ai-prompt-input');
       let isLaunchingChannel = false;
 
       if (devbuildClose && devbuildModal) {
@@ -1537,6 +1814,15 @@
       if (devbuildModal) {
         devbuildModal.addEventListener('click', (e) => {
           if (e.target === devbuildModal) devbuildModal.classList.remove('open');
+        });
+      }
+
+      if (radioheadClose && radioheadModal) {
+        radioheadClose.addEventListener('click', () => radioheadModal.classList.remove('open'));
+      }
+      if (radioheadModal) {
+        radioheadModal.addEventListener('click', (e) => {
+          if (e.target === radioheadModal) radioheadModal.classList.remove('open');
         });
       }
 
@@ -1549,6 +1835,13 @@
           e.preventDefault();
           isLaunchingChannel = true;
           playLaunch();
+
+          if (channelLink.classList.contains('radiohead-channel')) {
+            if (radioheadModal) radioheadModal.classList.add('open');
+            if (aiPromptInput) setTimeout(() => aiPromptInput.focus(), 50);
+            isLaunchingChannel = false;
+            return;
+          }
 
           if (channelLink.classList.contains('devbuild-channel')) {
             if (devbuildModal) devbuildModal.classList.add('open');
@@ -1580,7 +1873,103 @@
         });
       });
 
-      // Кастомный курсор Wiimote (отключается в мобильном режиме или если картинка не найдена)
+      // Логика диалога Radiohead AI
+      const aiChatForm = document.getElementById('ai-chat-form');
+      const aiMessagesList = document.getElementById('ai-messages-list');
+      const aiSendBtn = document.getElementById('ai-send-btn');
+      const aiClearBtn = document.getElementById('ai-clear-btn');
+      const aiMaxTokensInput = document.getElementById('ai-max-tokens');
+      const aiTempInput = document.getElementById('ai-temperature');
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function appendAiMessage(roleLabel, text, typeClass) {
+        if (!aiMessagesList) return null;
+        const bubble = document.createElement('div');
+        bubble.className = `wii-ai-bubble ${typeClass || 'ai'}`;
+        bubble.innerHTML = `
+          <div class="wii-ai-role">${escapeHtml(roleLabel)}</div>
+          <div class="wii-ai-text">${escapeHtml(text)}</div>
+        `;
+        aiMessagesList.appendChild(bubble);
+        aiMessagesList.scrollTop = aiMessagesList.scrollHeight;
+        return bubble.querySelector('.wii-ai-text');
+      }
+
+      if (aiClearBtn && aiMessagesList) {
+        aiClearBtn.addEventListener('click', () => {
+          aiMessagesList.innerHTML = `
+            <div class="wii-ai-bubble ai">
+              <div class="wii-ai-role">Radiohead AI</div>
+              <div class="wii-ai-text">Напиши строчку или фразу, чтобы продолжить её в стиле Radiohead.</div>
+            </div>
+          `;
+        });
+      }
+
+      if (aiChatForm && aiPromptInput) {
+        aiPromptInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            aiChatForm.requestSubmit();
+          }
+        });
+
+        aiChatForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const prompt = aiPromptInput.value.trim();
+          if (!prompt) return;
+
+          const maxTokens = Math.max(10, Math.min(200, Number(aiMaxTokensInput && aiMaxTokensInput.value) || 60));
+          const temp = Math.max(0.1, Math.min(1.5, Number(aiTempInput && aiTempInput.value) || 0.85));
+
+          appendAiMessage('Вы', prompt, 'user');
+          aiPromptInput.value = '';
+          if (aiSendBtn) aiSendBtn.disabled = true;
+          aiPromptInput.disabled = true;
+
+          const pendingTextEl = appendAiMessage('Radiohead AI', 'Генерирую ответ...', 'ai');
+
+          try {
+            const res = await fetch(RADIOHEAD_API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                prompt,
+                max_new_tokens: maxTokens,
+                temperature: temp
+              })
+            });
+
+            if (!res.ok) {
+              throw new Error(`HTTP ${res.status}`);
+            }
+
+            const data = await res.json();
+            if (pendingTextEl) {
+              pendingTextEl.textContent = data.output || '(пустой ответ)';
+            }
+          } catch (err) {
+            if (pendingTextEl) {
+              pendingTextEl.parentElement.className = 'wii-ai-bubble error';
+              pendingTextEl.textContent = `Ошибка связи с сервером: ${err.message}`;
+            }
+          } finally {
+            if (aiSendBtn) aiSendBtn.disabled = false;
+            aiPromptInput.disabled = false;
+            aiPromptInput.focus();
+            if (aiMessagesList) aiMessagesList.scrollTop = aiMessagesList.scrollHeight;
+          }
+        });
+      }
+
+      // Кастомный курсор Wiimote
       const wrap = document.getElementById('wiimote-cursor-wrap');
       const img = document.getElementById('wiimote-cursor-img');
       if (wrap && img) {
@@ -1750,14 +2139,6 @@
         boardSubtitle.textContent = sb
           ? 'Общий форум сообщества (онлайн)'
           : 'Локальная доска сообщений';
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
       }
 
       function formatPostDate(isoOrText) {
@@ -2066,3 +2447,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
