@@ -1082,10 +1082,10 @@
             <button type="button" class="wii-pill-btn secondary" id="auth-mode-register">Регистрация</button>
           </div>
           <h3 id="auth-panel-title">Вход в аккаунт</h3>
-          <p class="hint" id="auth-panel-hint">Используйте логин и пароль, чтобы публиковать сообщения.</p>
+          <p class="hint" id="auth-panel-hint">Введите никнейм и пароль (почта не требуется).</p>
           <form id="wii-auth-form">
             <div class="wii-field-group">
-              <input type="text" class="wii-input" id="auth-login-input" placeholder="Никнейм или Email" maxlength="48" required />
+              <input type="text" class="wii-input" id="auth-login-input" placeholder="Никнейм" maxlength="48" required />
               <input type="password" class="wii-input" id="auth-pass-input" placeholder="Пароль (минимум 6 символов)" maxlength="64" required />
             </div>
             <button type="submit" class="wii-back-btn" id="auth-submit-btn">Войти</button>
@@ -1619,9 +1619,7 @@
           authPanelTitle.textContent = mode === 'login' ? 'Вход в аккаунт' : 'Регистрация аккаунта Mii';
         }
         if (authPanelHint) {
-          authPanelHint.textContent = sb
-            ? 'Можно ввести Email или простой никнейм (автоматически привяжется к домену форума).'
-            : 'Создайте никнейм и пароль для публикации писем.';
+          authPanelHint.textContent = 'Введите никнейм и пароль (почта не требуется).';
         }
         if (authSubmitBtn) {
           authSubmitBtn.textContent = mode === 'login' ? 'Войти' : 'Зарегистрироваться';
@@ -1631,26 +1629,15 @@
 
       if (authModeLoginBtn) authModeLoginBtn.addEventListener('click', () => setAuthMode('login'));
       if (authModeRegisterBtn) authModeRegisterBtn.addEventListener('click', () => setAuthMode('register'));
+
       function normalizeAuthIdentity(rawInput) {
         const clean = rawInput.trim();
-        if (clean.includes('@')) {
-          return {
-            email: clean.toLowerCase(),
-            nick: clean.split('@')[0] || 'Mii'
-          };
-        }
-  const hex = Array.from(new TextEncoder().encode(clean.toLowerCase()))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('')
-    .slice(0, 16) || 'user';
-  return {
-    email: `mii_${hex}@example.com`,
-    nick: clean
-  };
-}
-        const safeSlug = clean.toLowerCase().replace(/[^a-z0-9._-]/g, '_');
+        const hex = Array.from(new TextEncoder().encode(clean.toLowerCase()))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('')
+          .slice(0, 24) || 'user';
         return {
-          email: `${safeSlug || 'mii_user'}@wiiboard.com`,
+          email: `mii_${hex}@example.com`,
           nick: clean
         };
       }
@@ -1684,13 +1671,12 @@
           const user = data && data.session ? data.session.user : null;
           if (user) {
             currentUserNick =
-              (user.user_metadata && user.user_metadata.nick) ||
-              (user.email ? user.email.split('@')[0] : 'Mii');
+              (user.user_metadata && user.user_metadata.nick) || 'Mii';
           } else {
             currentUserNick = '';
           }
         } else {
-          currentUserNick = email: `${safeSlug || 'mii_user'}@wiiboard..getItem(LOCAL_SESSION_KEY) || '';
+          currentUserNick = localStorage.getItem(LOCAL_SESSION_KEY) || '';
         }
         updateAccountUI();
       }
@@ -1714,7 +1700,7 @@
           posts = data || [];
         } else {
           try {
-            posts = JSON.parse(email: `${safeSlug || 'mii_user'}@wiiboard.\.getItem(LOCAL_POSTS_KEY) || '[]');
+            posts = JSON.parse(localStorage.getItem(LOCAL_POSTS_KEY) || '[]');
           } catch (e) {
             posts = [];
           }
@@ -1758,7 +1744,7 @@
           const password = authPassInput ? authPassInput.value : '';
 
           if (rawLogin.length < 2) {
-            setStatus(authStatus, 'Введите никнейм или email (минимум 2 символа).', false);
+            setStatus(authStatus, 'Введите никнейм (минимум 2 символа).', false);
             return;
           }
           if (password.length < 6) {
@@ -1782,7 +1768,7 @@
             } else {
               const { error } = await sb.auth.signInWithPassword({ email, password });
               if (error) {
-                setStatus(authStatus, 'Неверный логин или пароль.', false);
+                setStatus(authStatus, `Ошибка входа: ${error.message}`, false);
                 return;
               }
               setStatus(authStatus, 'Вход выполнен!', true);
@@ -1793,7 +1779,7 @@
           } else {
             let users = {};
             try {
-              users = JSON.parse(email: `${safeSlug || 'mii_user'}@wiiboard.\.getItem(LOCAL_USERS_KEY) || '{}');
+              users = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '{}');
             } catch (err) {}
 
             if (authMode === 'register') {
