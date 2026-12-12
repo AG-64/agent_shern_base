@@ -1631,15 +1631,23 @@
 
       if (authModeLoginBtn) authModeLoginBtn.addEventListener('click', () => setAuthMode('login'));
       if (authModeRegisterBtn) authModeRegisterBtn.addEventListener('click', () => setAuthMode('register'));
-
       function normalizeAuthIdentity(rawInput) {
         const clean = rawInput.trim();
         if (clean.includes('@')) {
           return {
             email: clean.toLowerCase(),
-            nick: clean.split('@')[0]
+            nick: clean.split('@')[0] || 'Mii'
           };
         }
+  const hex = Array.from(new TextEncoder().encode(clean.toLowerCase()))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .slice(0, 16) || 'user';
+  return {
+    email: `mii_${hex}@example.com`,
+    nick: clean
+  };
+}
         const safeSlug = clean.toLowerCase().replace(/[^a-z0-9._-]/g, '_');
         return {
           email: `${safeSlug || 'mii_user'}@wiiboard.com`,
