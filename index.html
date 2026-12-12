@@ -19,6 +19,10 @@
       cursor: none !important;
     }
 
+    body.cursor-fallback, body.cursor-fallback * {
+      cursor: auto !important;
+    }
+
     html, body {
       width: 100%;
       height: 100%;
@@ -34,7 +38,6 @@
       );
     }
 
-    /* Режим экономии / отключения тяжёлых эффектов для старых браузеров */
     body.lite-effects .wii-channel::before,
     body.lite-effects .wii-channel::after,
     body.lite-effects .wii-channel .channel-noise-canvas {
@@ -67,7 +70,6 @@
       justify-content: space-between;
     }
 
-    /* Сетка каналов 4x3 */
     .wii-grid {
       flex: 1;
       display: grid;
@@ -104,7 +106,6 @@
       transform: scale(0.985);
     }
 
-    /* Более крупные ЭЛТ-полоски (сканлайны) внутри окошек каналов */
     .wii-channel::before {
       content: "";
       position: absolute;
@@ -131,7 +132,6 @@
       );
     }
 
-    /* Canvas для лёгкого шума только внутри окошек каналов */
     .wii-channel .channel-noise-canvas {
       position: absolute;
       inset: 0;
@@ -163,7 +163,6 @@
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.04);
     }
 
-    /* Оформление каналов с баннером */
     .wii-channel.has-banner {
       background-color: #ffffff;
       background-size: 100% 100%;
@@ -220,7 +219,6 @@
       color: #fa5c5c;
     }
 
-    /* Нижняя панель */
     .wii-bottom-bar {
       height: 112px;
       flex-shrink: 0;
@@ -281,7 +279,6 @@
       margin-top: 2px;
     }
 
-    /* Встроенные модальные окна */
     .wii-modal {
       position: fixed;
       inset: 0;
@@ -392,7 +389,6 @@
       transform: scale(0.97);
     }
 
-    /* Оформление доски сообщений / форума в стиле Wii Message Board */
     .wii-board-window {
       width: 100%;
       max-width: 820px;
@@ -683,7 +679,6 @@
       font-weight: 700;
     }
 
-    /* Стартовое окно в классическом системном стиле Wii */
     #wii-press-overlay {
       position: fixed;
       inset: 0;
@@ -702,7 +697,6 @@
       pointer-events: none;
     }
 
-    /* Затемнение при запуске канала */
     #wii-fade-overlay {
       position: fixed;
       inset: 0;
@@ -793,7 +787,6 @@
       display: block;
     }
 
-    /* Кастомный курсор Wiimote */
     #wiimote-cursor-wrap {
       position: fixed;
       top: 0;
@@ -880,7 +873,6 @@
 
   <div class="wii-screen">
     <div class="wii-grid">
-      <!-- 1. Telegram Channel -->
       <a href="https://t.me/agentsherntt" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner tg-channel" style="background-image: url('gfx/telegram.png');">
         <div class="channel-banner-label">
           <h3>Telegram Channel</h3>
@@ -888,7 +880,6 @@
         </div>
       </a>
 
-      <!-- 2. itch.io Channel -->
       <a href="https://agent-shern.itch.io/" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/itch.png');">
         <div class="channel-banner-label">
           <h3>itch.io Channel</h3>
@@ -896,7 +887,6 @@
         </div>
       </a>
 
-      <!-- 3. OKNOGMDV (анимированный webp баннер) -->
       <a href="https://oknoweb.ru" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner">
         <img class="channel-banner-media" src="gfx/okno.webp" alt="OKNOGMDV" />
         <div class="channel-banner-label">
@@ -905,7 +895,6 @@
         </div>
       </a>
 
-      <!-- 4. Cucumber Cut 2.0 -->
       <a href="https://agent-shern.itch.io/cucumber-cut" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/cucumber cut.png');">
         <div class="channel-banner-label">
           <h3>Cucumber Cut 2.0</h3>
@@ -913,7 +902,6 @@
         </div>
       </a>
 
-      <!-- 5. Cucumber Cut 3.0 DEVBUILD -->
       <a href="#devbuild-cucumber-cut-3" class="wii-channel active has-banner devbuild-channel" style="background-image: url('gfx/ccut30.png');">
         <div class="channel-banner-label">
           <h3>Cucumber Cut 3.0 DEVBUILD</h3>
@@ -921,7 +909,6 @@
         </div>
       </a>
 
-      <!-- 6. Project Silicium -->
       <a href="https://agent-shern.itch.io/project-silicium" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/silicium.png');">
         <div class="channel-banner-label">
           <h3>Project Silicium</h3>
@@ -929,7 +916,6 @@
         </div>
       </a>
 
-      <!-- 7. Cubnaustice -->
       <a href="https://rgo-999.itch.io/cubenastice" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/cubenaustice.png');">
         <div class="channel-banner-label">
           <h3>Cubnaustice</h3>
@@ -937,7 +923,6 @@
         </div>
       </a>
 
-      <!-- 8. Deadays -->
       <a href="https://oknogmdv.itch.io/deadays" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/deadays.png');">
         <div class="channel-banner-label">
           <h3>Deadays</h3>
@@ -945,7 +930,6 @@
         </div>
       </a>
 
-      <!-- 9. Brainstorm -->
       <a href="https://oknogmdv.itch.io/brainshtorm" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/bs.png');">
         <div class="channel-banner-label">
           <h3>Brainstorm</h3>
@@ -953,7 +937,6 @@
         </div>
       </a>
 
-      <!-- 10. RGO_999 channel -->
       <a href="https://t.me/RgoGamedev" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner tg-channel" style="background-image: url('gfx/rgo.png');">
         <div class="channel-banner-label">
           <h3>RGO_999 channel</h3>
@@ -961,7 +944,6 @@
         </div>
       </a>
 
-      <!-- Пустые слоты (2 штуки, всего 12 ячеек 4x3) -->
       <div class="wii-channel empty"><span>Wii</span></div>
       <div class="wii-channel empty"><span>Wii</span></div>
     </div>
@@ -982,7 +964,6 @@
     </div>
   </div>
 
-  <!-- Модальное окно статуса разработки -->
   <div class="wii-modal" id="wii-devbuild-modal" role="dialog" aria-modal="true">
     <div class="wii-modal-box">
       <h2>Cucumber Cut 3.0 DEVBUILD</h2>
@@ -991,7 +972,6 @@
     </div>
   </div>
 
-  <!-- Модальное окно настроек Wii -->
   <div class="wii-modal" id="wii-settings-modal" role="dialog" aria-modal="true">
     <div class="wii-modal-box">
       <h2>Настройки Wii</h2>
@@ -1030,7 +1010,6 @@
     </div>
   </div>
 
-  <!-- Доска сообщений Wii (Форум) -->
   <div class="wii-modal" id="wii-modal" role="dialog" aria-modal="true">
     <div class="wii-board-window">
       <div class="wii-board-topbar">
@@ -1054,12 +1033,10 @@
         <button type="button" class="wii-board-tab" data-board-tab="account">Аккаунт Mii</button>
       </div>
 
-      <!-- Вкладка 1: Лента сообщений -->
       <div class="wii-board-content" id="board-view-feed">
         <div id="wii-forum-feed"></div>
       </div>
 
-      <!-- Вкладка 2: Написать сообщение -->
       <div class="wii-board-content" id="board-view-write" style="display: none;">
         <div class="wii-card-panel">
           <h3>Новое сообщение на доску</h3>
@@ -1074,7 +1051,6 @@
         </div>
       </div>
 
-      <!-- Вкладка 3: Вход и регистрация -->
       <div class="wii-board-content" id="board-view-account" style="display: none;">
         <div class="wii-card-panel" id="account-guest-panel">
           <div style="display: flex; gap: 8px; margin-bottom: 12px;">
@@ -1082,11 +1058,11 @@
             <button type="button" class="wii-pill-btn secondary" id="auth-mode-register">Регистрация</button>
           </div>
           <h3 id="auth-panel-title">Вход в аккаунт</h3>
-          <p class="hint" id="auth-panel-hint">Введите никнейм и пароль (почта не требуется).</p>
+          <p class="hint" id="auth-panel-hint">Только никнейм и пароль — почта не нужна.</p>
           <form id="wii-auth-form">
             <div class="wii-field-group">
-              <input type="text" class="wii-input" id="auth-login-input" placeholder="Никнейм" maxlength="48" required />
-              <input type="password" class="wii-input" id="auth-pass-input" placeholder="Пароль (минимум 6 символов)" maxlength="64" required />
+              <input type="text" class="wii-input" id="auth-login-input" placeholder="Никнейм" maxlength="32" required />
+              <input type="password" class="wii-input" id="auth-pass-input" placeholder="Пароль (минимум 4 символа)" maxlength="64" required />
             </div>
             <button type="submit" class="wii-back-btn" id="auth-submit-btn">Войти</button>
             <div class="wii-status-msg" id="auth-status"></div>
@@ -1110,10 +1086,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (function () {
-      // =========================================================================
-      // НАСТРОЙКИ SUPABASE ДЛЯ GITHUB PAGES
-      // =========================================================================
-
       const SUPABASE_URL = 'https://chfqmuhxrozvmcbpsvnc.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_x6-IrT-Wb-mOjPOeGyeEmw__-Yw0u3T';
 
@@ -1240,7 +1212,6 @@
         }
       }
 
-      // 1. Синхронизация часов и даты
       const days = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
       function syncWiiClock() {
         const timeEl = document.getElementById('wii-time');
@@ -1261,7 +1232,6 @@
       setInterval(syncWiiClock, 1000);
       window.addEventListener('focus', syncWiiClock);
 
-      // 2. Стартовое окно, аудио и звуки клика / запуска канала
       try {
         startAudio = new Audio('sfx/start.mp3');
         menuAudio = new Audio('sfx/menu.mp3');
@@ -1357,7 +1327,6 @@
         }
       });
 
-      // Запуск канала: затемнение экрана + sfx/launch.wav + переход или окно разработки
       const fadeOverlay = document.getElementById('wii-fade-overlay');
       const devbuildModal = document.getElementById('wii-devbuild-modal');
       const devbuildClose = document.getElementById('devbuild-close');
@@ -1412,10 +1381,15 @@
         });
       });
 
-      // 3. Кастомный курсор Wiimote
+      // Кастомный курсор Wiimote + откат на обычный курсор, если gfx/cursour.png не загрузился
       const wrap = document.getElementById('wiimote-cursor-wrap');
       const img = document.getElementById('wiimote-cursor-img');
       if (wrap && img) {
+        img.addEventListener('error', () => {
+          document.body.classList.add('cursor-fallback');
+          wrap.style.display = 'none';
+        });
+
         let mouseX = -100, mouseY = -100;
         let lastX = -100;
         let targetAngle = 0;
@@ -1425,6 +1399,7 @@
         let isVisible = false;
 
         window.addEventListener('pointermove', (e) => {
+          if (document.body.classList.contains('cursor-fallback')) return;
           if (!isVisible) {
             isVisible = true;
             wrap.style.display = 'block';
@@ -1449,7 +1424,7 @@
         });
 
         function animateWiimote(time) {
-          if (isVisible) {
+          if (isVisible && !document.body.classList.contains('cursor-fallback')) {
             if (!settingsState.heavyEffects) {
               wrap.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
               img.style.transform = 'none';
@@ -1473,7 +1448,6 @@
         requestAnimationFrame(animateWiimote);
       }
 
-      // 4. Настройки Wii
       const settingsModal = document.getElementById('wii-settings-modal');
       const settingsClose = document.getElementById('settings-close');
       const toggleCrtBtn = document.getElementById('toggle-crt-btn');
@@ -1518,7 +1492,7 @@
         });
       }
 
-      // 5. Доска сообщений Wii (Форум с поддержкой Supabase и локальным резервом)
+      // Доска сообщений Wii (без почты — через таблицу users в Supabase)
       const modal = document.getElementById('wii-modal');
       const modalClose = document.getElementById('modal-close');
       const mailBtn = document.getElementById('wii-mail-btn');
@@ -1555,17 +1529,17 @@
       const authSubmitBtn = document.getElementById('auth-submit-btn');
       const authStatus = document.getElementById('auth-status');
 
-      const LOCAL_USERS_KEY = 'wii_board_users_v2';
-      const LOCAL_SESSION_KEY = 'wii_board_session_v2';
-      const LOCAL_POSTS_KEY = 'wii_board_posts_v2';
+      const LOCAL_USERS_KEY = 'wii_board_users_v3';
+      const LOCAL_SESSION_KEY = 'wii_board_session_v3';
+      const LOCAL_POSTS_KEY = 'wii_board_posts_v3';
 
       let authMode = 'login';
       let currentUserNick = '';
 
       if (boardSubtitle) {
         boardSubtitle.textContent = sb
-          ? 'Общий форум сообщества (онлайн)'
-          : 'Локальная доска сообщений (вставьте ключи Supabase для общего доступа)';
+          ? 'Общий форум сообщества (онлайн, без почты)'
+          : 'Локальная доска сообщений';
       }
 
       function escapeHtml(str) {
@@ -1609,17 +1583,13 @@
 
       function setAuthMode(mode) {
         authMode = mode;
-        if (authModeLoginBtn) {
-          authModeLoginBtn.classList.toggle('secondary', mode !== 'login');
-        }
-        if (authModeRegisterBtn) {
-          authModeRegisterBtn.classList.toggle('secondary', mode !== 'register');
-        }
+        if (authModeLoginBtn) authModeLoginBtn.classList.toggle('secondary', mode !== 'login');
+        if (authModeRegisterBtn) authModeRegisterBtn.classList.toggle('secondary', mode !== 'register');
         if (authPanelTitle) {
           authPanelTitle.textContent = mode === 'login' ? 'Вход в аккаунт' : 'Регистрация аккаунта Mii';
         }
         if (authPanelHint) {
-          authPanelHint.textContent = 'Введите никнейм и пароль (почта не требуется).';
+          authPanelHint.textContent = 'Только никнейм и пароль — почта не нужна.';
         }
         if (authSubmitBtn) {
           authSubmitBtn.textContent = mode === 'login' ? 'Войти' : 'Зарегистрироваться';
@@ -1629,18 +1599,6 @@
 
       if (authModeLoginBtn) authModeLoginBtn.addEventListener('click', () => setAuthMode('login'));
       if (authModeRegisterBtn) authModeRegisterBtn.addEventListener('click', () => setAuthMode('register'));
-
-      function normalizeAuthIdentity(rawInput) {
-        const clean = rawInput.trim();
-        const hex = Array.from(new TextEncoder().encode(clean.toLowerCase()))
-          .map((b) => b.toString(16).padStart(2, '0'))
-          .join('')
-          .slice(0, 24) || 'user';
-        return {
-          email: `mii_${hex}@example.com`,
-          nick: clean
-        };
-      }
 
       function updateAccountUI() {
         const isLogged = Boolean(currentUserNick);
@@ -1665,19 +1623,8 @@
         }
       }
 
-      async function syncSession() {
-        if (sb) {
-          const { data } = await sb.auth.getSession();
-          const user = data && data.session ? data.session.user : null;
-          if (user) {
-            currentUserNick =
-              (user.user_metadata && user.user_metadata.nick) || 'Mii';
-          } else {
-            currentUserNick = '';
-          }
-        } else {
-          currentUserNick = localStorage.getItem(LOCAL_SESSION_KEY) || '';
-        }
+      function syncSession() {
+        currentUserNick = localStorage.getItem(LOCAL_SESSION_KEY) || '';
         updateAccountUI();
       }
 
@@ -1740,41 +1687,68 @@
       if (authForm) {
         authForm.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const rawLogin = authLoginInput ? authLoginInput.value.trim() : '';
+          const nick = authLoginInput ? authLoginInput.value.trim() : '';
           const password = authPassInput ? authPassInput.value : '';
 
-          if (rawLogin.length < 2) {
+          if (nick.length < 2) {
             setStatus(authStatus, 'Введите никнейм (минимум 2 символа).', false);
             return;
           }
-          if (password.length < 6) {
-            setStatus(authStatus, 'Пароль должен быть не короче 6 символов.', false);
+          if (password.length < 4) {
+            setStatus(authStatus, 'Пароль должен быть не короче 4 символов.', false);
             return;
           }
 
           if (sb) {
-            const { email, nick } = normalizeAuthIdentity(rawLogin);
             if (authMode === 'register') {
-              const { error } = await sb.auth.signUp({
-                email,
-                password,
-                options: { data: { nick } }
-              });
-              if (error) {
-                setStatus(authStatus, `Ошибка регистрации: ${error.message}`, false);
+              const { data: existing, error: checkErr } = await sb
+                .from('users')
+                .select('id')
+                .eq('nick', nick)
+                .maybeSingle();
+
+              if (checkErr) {
+                setStatus(authStatus, `Ошибка базы: ${checkErr.message}`, false);
                 return;
               }
+              if (existing) {
+                setStatus(authStatus, 'Этот никнейм уже занят.', false);
+                return;
+              }
+
+              const { error: insertErr } = await sb
+                .from('users')
+                .insert([{ nick, password }]);
+
+              if (insertErr) {
+                setStatus(authStatus, `Ошибка регистрации: ${insertErr.message}`, false);
+                return;
+              }
+
+              localStorage.setItem(LOCAL_SESSION_KEY, nick);
               setStatus(authStatus, 'Аккаунт Mii создан!', true);
             } else {
-              const { error } = await sb.auth.signInWithPassword({ email, password });
-              if (error) {
-                setStatus(authStatus, `Ошибка входа: ${error.message}`, false);
+              const { data: userRow, error: loginErr } = await sb
+                .from('users')
+                .select('nick, password')
+                .eq('nick', nick)
+                .maybeSingle();
+
+              if (loginErr) {
+                setStatus(authStatus, `Ошибка входа: ${loginErr.message}`, false);
                 return;
               }
+              if (!userRow || userRow.password !== password) {
+                setStatus(authStatus, 'Неверный никнейм или пароль.', false);
+                return;
+              }
+
+              localStorage.setItem(LOCAL_SESSION_KEY, userRow.nick);
               setStatus(authStatus, 'Вход выполнен!', true);
             }
+
             if (authPassInput) authPassInput.value = '';
-            await syncSession();
+            syncSession();
             switchBoardTab('write');
           } else {
             let users = {};
@@ -1783,37 +1757,33 @@
             } catch (err) {}
 
             if (authMode === 'register') {
-              if (users[rawLogin]) {
+              if (users[nick]) {
                 setStatus(authStatus, 'Этот никнейм уже занят.', false);
                 return;
               }
-              users[rawLogin] = password;
+              users[nick] = password;
               localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
-              localStorage.setItem(LOCAL_SESSION_KEY, rawLogin);
+              localStorage.setItem(LOCAL_SESSION_KEY, nick);
               setStatus(authStatus, 'Локальный аккаунт создан!', true);
             } else {
-              if (!users[rawLogin] || users[rawLogin] !== password) {
+              if (!users[nick] || users[nick] !== password) {
                 setStatus(authStatus, 'Неверный никнейм или пароль.', false);
                 return;
               }
-              localStorage.setItem(LOCAL_SESSION_KEY, rawLogin);
+              localStorage.setItem(LOCAL_SESSION_KEY, nick);
               setStatus(authStatus, 'Вход выполнен!', true);
             }
             if (authPassInput) authPassInput.value = '';
-            await syncSession();
+            syncSession();
             switchBoardTab('write');
           }
         });
       }
 
       if (logoutBtn) {
-        logoutBtn.addEventListener('click', async () => {
-          if (sb) {
-            await sb.auth.signOut();
-          } else {
-            localStorage.removeItem(LOCAL_SESSION_KEY);
-          }
-          await syncSession();
+        logoutBtn.addEventListener('click', () => {
+          localStorage.removeItem(LOCAL_SESSION_KEY);
+          syncSession();
           setStatus(authStatus, 'Вы вышли из аккаунта.', true);
         });
       }
@@ -1864,7 +1834,7 @@
         modal.classList.add('open');
         setStatus(writeStatus, '', false);
         setStatus(authStatus, '', false);
-        await syncSession();
+        syncSession();
         await loadForumFeed();
       }
 
