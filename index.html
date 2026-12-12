@@ -1939,7 +1939,7 @@
           try {
             const res = await fetch(RADIOHEAD_API_URL, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { "Content-Type": "text/plain" },
               body: JSON.stringify({
                 prompt,
                 max_new_tokens: maxTokens,
