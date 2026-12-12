@@ -491,7 +491,6 @@
       color: #555555;
     }
 
-    /* Вкладки доски сообщений */
     .wii-board-tabs {
       display: flex;
       gap: 8px;
@@ -528,7 +527,6 @@
       gap: 12px;
     }
 
-    /* Карточка-письмо в стиле Wii Memo */
     .wii-memo-card {
       background: #ffffff;
       border: 2px solid #c8c8c8;
@@ -599,7 +597,6 @@
       padding-bottom: 4px;
     }
 
-    /* Форма создания письма / входа */
     .wii-card-panel {
       background: #ffffff;
       border: 2px solid #c8c8c8;
@@ -909,38 +906,54 @@
       </a>
 
       <!-- 4. Cucumber Cut 2.0 -->
-      <a href="cucumbercut.exe" download="cucumbercut.exe" class="wii-channel active has-banner" style="background-image: url('gfx/cucumber%20cut.png');">
+      <a href="https://agent-shern.itch.io/cucumber-cut" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/cucumber cut.png');">
         <div class="channel-banner-label">
           <h3>Cucumber Cut 2.0</h3>
-          <p>Скачать игру (.exe)</p>
+          <p>itch.io</p>
         </div>
       </a>
 
       <!-- 5. Cucumber Cut 3.0 DEVBUILD -->
-      <a href="cucumbercut30.exe" download="cucumbercut30.exe" class="wii-channel active has-banner" style="background-image: url('gfx/ccut30.png');">
+      <a href="#devbuild-cucumber-cut-3" class="wii-channel active has-banner devbuild-channel" style="background-image: url('gfx/ccut30.png');">
         <div class="channel-banner-label">
           <h3>Cucumber Cut 3.0 DEVBUILD</h3>
-          <p>Скачать игру (.exe)</p>
+          <p>В разработке</p>
         </div>
       </a>
 
       <!-- 6. Project Silicium -->
-      <a href="silicium.exe" download="silicium.exe" class="wii-channel active has-banner" style="background-image: url('gfx/silicium.png');">
+      <a href="https://agent-shern.itch.io/project-silicium" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/silicium.png');">
         <div class="channel-banner-label">
           <h3>Project Silicium</h3>
-          <p>Скачать игру (.exe)</p>
+          <p>itch.io</p>
         </div>
       </a>
 
-      <!-- 7. Zone Builder -->
-      <a href="zonebuilder.exe" download="zonebuilder.exe" class="wii-channel active has-banner" style="background-image: url('gfx/zonebuilder.png');">
+      <!-- 7. Cubnaustice -->
+      <a href="https://rgo-999.itch.io/cubenastice" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/cubenaustice.png');">
         <div class="channel-banner-label">
-          <h3>Zone Builder</h3>
-          <p>Скачать игру (.exe)</p>
+          <h3>Cubnaustice</h3>
+          <p>itch.io</p>
         </div>
       </a>
 
-      <!-- 8. RGO_999 channel -->
+      <!-- 8. Deadays -->
+      <a href="https://oknogmdv.itch.io/deadays" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/deadays.png');">
+        <div class="channel-banner-label">
+          <h3>Deadays</h3>
+          <p>itch.io</p>
+        </div>
+      </a>
+
+      <!-- 9. Brainstorm -->
+      <a href="https://oknogmdv.itch.io/brainshtorm" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/bs.png');">
+        <div class="channel-banner-label">
+          <h3>Brainstorm</h3>
+          <p>itch.io</p>
+        </div>
+      </a>
+
+      <!-- 10. RGO_999 channel -->
       <a href="https://t.me/RgoGamedev" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner tg-channel" style="background-image: url('gfx/rgo.png');">
         <div class="channel-banner-label">
           <h3>RGO_999 channel</h3>
@@ -948,9 +961,7 @@
         </div>
       </a>
 
-      <!-- Пустые слоты (4 штуки, всего 12 ячеек 4x3) -->
-      <div class="wii-channel empty"><span>Wii</span></div>
-      <div class="wii-channel empty"><span>Wii</span></div>
+      <!-- Пустые слоты (2 штуки, всего 12 ячеек 4x3) -->
       <div class="wii-channel empty"><span>Wii</span></div>
       <div class="wii-channel empty"><span>Wii</span></div>
     </div>
@@ -968,6 +979,15 @@
       <button type="button" class="wii-round-btn" id="wii-mail-btn" title="Доска сообщений Wii">
         <span>✉</span>
       </button>
+    </div>
+  </div>
+
+  <!-- Модальное окно статуса разработки -->
+  <div class="wii-modal" id="wii-devbuild-modal" role="dialog" aria-modal="true">
+    <div class="wii-modal-box">
+      <h2>Cucumber Cut 3.0 DEVBUILD</h2>
+      <p>Игра находиться в разработке</p>
+      <button type="button" class="wii-back-btn" id="devbuild-close">Меню Wii</button>
     </div>
   </div>
 
@@ -1092,9 +1112,8 @@
     (function () {
       // =========================================================================
       // НАСТРОЙКИ SUPABASE ДЛЯ GITHUB PAGES
-      // Вставьте свои Project URL и anon public key из Project Settings -> API:
       // =========================================================================
-      const SUPABASE_URL = 'https://chfqmuhxrozvmcbpsvnc.supabase.co';
+      const SUPABASE_URL = 'YOUR_SUPABASE_URL';
       const SUPABASE_ANON_KEY = 'sb_publishable_x6-IrT-Wb-mOjPOeGyeEmw__-Yw0u3T';
 
       const isSupabaseConfigured =
@@ -1337,9 +1356,20 @@
         }
       });
 
-      // Запуск канала: затемнение экрана + sfx/launch.wav + переход/скачивание
+      // Запуск канала: затемнение экрана + sfx/launch.wav + переход или окно разработки
       const fadeOverlay = document.getElementById('wii-fade-overlay');
+      const devbuildModal = document.getElementById('wii-devbuild-modal');
+      const devbuildClose = document.getElementById('devbuild-close');
       let isLaunchingChannel = false;
+
+      if (devbuildClose && devbuildModal) {
+        devbuildClose.addEventListener('click', () => devbuildModal.classList.remove('open'));
+      }
+      if (devbuildModal) {
+        devbuildModal.addEventListener('click', (e) => {
+          if (e.target === devbuildModal) devbuildModal.classList.remove('open');
+        });
+      }
 
       document.querySelectorAll('a.wii-channel').forEach((channelLink) => {
         channelLink.addEventListener('click', (e) => {
@@ -1351,23 +1381,21 @@
           isLaunchingChannel = true;
           playLaunch();
 
+          if (channelLink.classList.contains('devbuild-channel')) {
+            if (devbuildModal) devbuildModal.classList.add('open');
+            isLaunchingChannel = false;
+            return;
+          }
+
           if (fadeOverlay) {
             fadeOverlay.classList.add('active');
           }
 
           const target = channelLink.getAttribute('target');
-          const downloadName = channelLink.getAttribute('download');
           const fadeDuration = settingsState.heavyEffects ? 280 : 60;
 
           setTimeout(() => {
-            if (downloadName !== null) {
-              const tempLink = document.createElement('a');
-              tempLink.href = href;
-              tempLink.download = downloadName || '';
-              document.body.appendChild(tempLink);
-              tempLink.click();
-              tempLink.remove();
-            } else if (target === '_blank') {
+            if (target === '_blank') {
               window.open(href, '_blank', 'noopener,noreferrer');
             } else {
               window.location.href = href;
@@ -1603,7 +1631,6 @@
       if (authModeLoginBtn) authModeLoginBtn.addEventListener('click', () => setAuthMode('login'));
       if (authModeRegisterBtn) authModeRegisterBtn.addEventListener('click', () => setAuthMode('register'));
 
-      // Позволяет вводить либо обычный email, либо просто никнейм для Supabase Auth
       function normalizeAuthIdentity(rawInput) {
         const clean = rawInput.trim();
         if (clean.includes('@')) {
