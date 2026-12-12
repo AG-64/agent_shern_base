@@ -1642,7 +1642,7 @@
         }
         const safeSlug = clean.toLowerCase().replace(/[^a-z0-9._-]/g, '_');
         return {
-          email: `${safeSlug || 'mii_user'}@wiiboard.local`,
+          email: `${safeSlug || 'mii_user'}@wiiboard.com`,
           nick: clean
         };
       }
@@ -1682,7 +1682,7 @@
             currentUserNick = '';
           }
         } else {
-          currentUserNick = localStorage.getItem(LOCAL_SESSION_KEY) || '';
+          currentUserNick = email: `${safeSlug || 'mii_user'}@wiiboard..getItem(LOCAL_SESSION_KEY) || '';
         }
         updateAccountUI();
       }
@@ -1706,7 +1706,7 @@
           posts = data || [];
         } else {
           try {
-            posts = JSON.parse(localStorage.getItem(LOCAL_POSTS_KEY) || '[]');
+            posts = JSON.parse(email: `${safeSlug || 'mii_user'}@wiiboard.\.getItem(LOCAL_POSTS_KEY) || '[]');
           } catch (e) {
             posts = [];
           }
@@ -1785,7 +1785,7 @@
           } else {
             let users = {};
             try {
-              users = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '{}');
+              users = JSON.parse(email: `${safeSlug || 'mii_user'}@wiiboard.\.getItem(LOCAL_USERS_KEY) || '{}');
             } catch (err) {}
 
             if (authMode === 'register') {
