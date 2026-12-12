@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wii Menu</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Nunito:wght@600;700;800&display=swap');
+    @import url('https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body, * {
+      cursor: none !important;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      user-select: none;
+      background-color: #ececec;
+      background-image: repeating-linear-gradient(
+        0deg,
+        #efefef 0px,
+        #efefef 2px,
+        #e4e4e4 2px,
+        #e4e4e4 4px
+      );
+    }
+
+    /* Режим экономии / отключения тяжёлых эффектов для старых браузеров */
+    body.lite-effects .wii-channel::before,
+    body.lite-effects .wii-channel::after,
+    body.lite-effects .wii-channel .channel-noise-canvas {
+      display: none !important;
+    }
+
+    body.lite-effects .wii-channel,
+    body.lite-effects .wii-channel:hover,
+    body.lite-effects .wii-round-btn,
+    body.lite-effects .wii-round-btn:hover,
+    body.lite-effects .wii-back-btn,
+    body.lite-effects .wii-back-btn:hover,
+    body.lite-effects .wii-press-ok-btn,
+    body.lite-effects .wii-press-ok-btn:hover,
+    body.lite-effects #wii-press-overlay,
+    body.lite-effects #wii-fade-overlay {
+      transition: none !important;
+      box-shadow: none !important;
+    }
+
+    body.lite-effects #wiimote-cursor-img {
+      filter: none !important;
+    }
+
+    .wii-screen {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Сетка каналов 4x3 */
+    .wii-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 16px;
+      padding: 28px 52px 16px;
+      min-height: 0;
+    }
+
+    .wii-channel {
+      background: #f8f8f8;
+      border: 2px solid #c6c6c6;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #555555;
+      box-shadow: inset 0 1px 0 #ffffff, 0 2px 5px rgba(0, 0, 0, 0.08);
+      transition: transform 0.14s ease-out, border-color 0.14s ease-out, box-shadow 0.14s ease-out;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wii-channel:hover {
+      transform: scale(1.03);
+      border-color: #38b6e6;
+      box-shadow: inset 0 0 0 1px #38b6e6, 0 4px 12px rgba(56, 182, 230, 0.35);
+      z-index: 5;
+    }
+
+    .wii-channel:active {
+      transform: scale(0.985);
+    }
+
+    /* Более крупные ЭЛТ-полоски (сканлайны) внутри окошек каналов */
+    .wii-channel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.11) 0px,
+        rgba(0, 0, 0, 0.11) 2px,
+        rgba(255, 255, 255, 0.04) 2px,
+        rgba(255, 255, 255, 0.04) 6px
+      );
+      border-radius: inherit;
+    }
+
+    .wii-channel.empty::before {
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.07) 0px,
+        rgba(0, 0, 0, 0.07) 2px,
+        transparent 2px,
+        transparent 6px
+      );
+    }
+
+    /* Canvas для лёгкого шума только внутри окошек каналов */
+    .wii-channel .channel-noise-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0.12;
+      border-radius: inherit;
+    }
+
+    .wii-channel.empty .channel-noise-canvas {
+      opacity: 0.07;
+    }
+
+    .wii-channel.empty {
+      background: linear-gradient(180deg, #e5e5e5 0%, #dcdcdc 100%);
+      border-color: #cbcbcb;
+      color: #b8b8b8;
+      font-size: clamp(20px, 2.2vw, 28px);
+      font-weight: 800;
+      letter-spacing: 2px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .wii-channel.empty:hover {
+      transform: scale(1.015);
+      border-color: #b4b4b4;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Оформление каналов с баннером */
+    .wii-channel.has-banner {
+      background-color: #ffffff;
+      background-size: 100% 100%;
+      background-position: center center;
+      background-repeat: no-repeat;
+      align-items: flex-end;
+      padding: 0;
+    }
+
+    .wii-channel .channel-banner-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      object-position: center center;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .wii-channel.has-banner .channel-banner-label {
+      width: 100%;
+      padding: 7px 12px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.94) 38%, #ffffff 100%);
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .wii-channel.tg-channel .channel-banner-label {
+      background: #ffffff;
+      border-top: 1px solid #e2e2e2;
+    }
+
+    .wii-channel.has-banner .channel-banner-label h3 {
+      font-size: clamp(14px, 1.4vw, 19px);
+      color: #2b2b2b;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .wii-channel.has-banner .channel-banner-label p {
+      font-size: clamp(11px, 0.95vw, 13px);
+      color: #2ea7d8;
+      font-weight: 700;
+      margin: 1px 0 0;
+    }
+
+    .wii-channel.tg-channel .channel-banner-label h3 {
+      color: #229ed9;
+    }
+
+    .wii-channel.itch-channel .channel-banner-label h3 {
+      color: #fa5c5c;
+    }
+
+    /* Нижняя панель */
+    .wii-bottom-bar {
+      height: 112px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #dcdcdc 0%, #c6c6c6 100%);
+      border-top: 3px solid #38b6e6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .wii-round-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #fcfcfc 0%, #dedede 100%);
+      border: 3px solid #38b6e6;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14), inset 0 2px 3px #ffffff;
+      font-size: 21px;
+      font-weight: 800;
+      color: #666666;
+      transition: transform 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wii-round-btn:hover {
+      transform: scale(1.05);
+      color: #2ea7d8;
+    }
+
+    .wii-round-btn:active {
+      transform: scale(0.95);
+    }
+
+    .wii-clock-area {
+      text-align: center;
+      color: #666666;
+    }
+
+    .wii-time {
+      font-family: 'DSEG7-Classic', 'Chakra Petch', monospace;
+      font-size: 33px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #4a4a4a;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    .wii-date {
+      font-size: 18px;
+      font-weight: 700;
+      color: #777777;
+      margin-top: 2px;
+    }
+
+    /* Встроенные модальные окна */
+    .wii-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .wii-modal.open {
+      display: flex;
+    }
+
+    .wii-modal-box {
+      width: 100%;
+      max-width: 600px;
+      background: #f7f7f7;
+      border: 3px solid #38b6e6;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), inset 0 2px 0 #ffffff;
+      text-align: center;
+    }
+
+    .wii-modal-box h2 {
+      font-size: 26px;
+      color: #2b2b2b;
+      margin-bottom: 10px;
+    }
+
+    .wii-modal-box p {
+      font-size: 16px;
+      color: #555555;
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    .wii-settings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .wii-setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      background: #ffffff;
+      border: 2px solid #d0d0d0;
+      border-radius: 16px;
+    }
+
+    .wii-setting-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: #2f2f2f;
+    }
+
+    .wii-setting-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: #6d6d6d;
+      margin-top: 2px;
+    }
+
+    .wii-toggle-btn {
+      min-width: 96px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2px solid #38b6e6;
+      background: #e6f6fc;
+      color: #1c7fa6;
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .wii-toggle-btn.off {
+      border-color: #b8b8b8;
+      background: #ececec;
+      color: #666666;
+    }
+
+    .wii-back-btn {
+      padding: 10px 32px;
+      border-radius: 999px;
+      border: 3px solid #38b6e6;
+      background: linear-gradient(180deg, #ffffff 0%, #e4e4e4 100%);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12), inset 0 1px 0 #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      color: #333333;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .wii-back-btn:hover {
+      transform: scale(1.03);
+      background: linear-gradient(180deg, #ffffff 0%, #dff3fc 100%);
+    }
+
+    .wii-back-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Оформление доски сообщений / форума в стиле Wii Message Board */
+    .wii-board-window {
+      width: 100%;
+      max-width: 820px;
+      height: min(86vh, 660px);
+      background-color: #efefef;
+      background-image: repeating-linear-gradient(
+        0deg,
+        #f2f2f2 0px,
+        #f2f2f2 2px,
+        #e7e7e7 2px,
+        #e7e7e7 4px
+      );
+      border: 3px solid #38b6e6;
+      border-radius: 26px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 2px 0 #ffffff;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      text-align: left;
+    }
+
+    .wii-board-topbar {
+      background: linear-gradient(180deg, #ffffff 0%, #e5e5e5 100%);
+      border-bottom: 2px solid #c9c9c9;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .wii-board-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wii-board-mail-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid #38b6e6;
+      background: linear-gradient(180deg, #ffffff 0%, #dcf2fb 100%);
+      color: #2ea7d8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .wii-board-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #333333;
+      line-height: 1.1;
+    }
+
+    .wii-board-subtitle {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6b6b6b;
+    }
+
+    .wii-board-account-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 2px solid #c6c6c6;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #444444;
+    }
+
+    .wii-board-account-pill span.nick {
+      color: #229ed9;
+    }
+
+    .wii-pill-btn {
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 2px solid #38b6e6;
+      background: linear-gradient(180deg, #ffffff 0%, #e4f5fc 100%);
+      color: #1c7fa6;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .wii-pill-btn.secondary {
+      border-color: #b8b8b8;
+      background: linear-gradient(180deg, #ffffff 0%, #e6e6e6 100%);
+      color: #555555;
+    }
+
+    /* Вкладки доски сообщений */
+    .wii-board-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 10px 22px 0;
+      border-bottom: 2px solid #d4d4d4;
+      background: #e9e9e9;
+      flex-shrink: 0;
+    }
+
+    .wii-board-tab {
+      padding: 8px 18px;
+      border-radius: 14px 14px 0 0;
+      border: 2px solid #c6c6c6;
+      border-bottom: none;
+      background: #dcdcdc;
+      color: #666666;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: -2px;
+    }
+
+    .wii-board-tab.active {
+      background: #f5f5f5;
+      border-color: #38b6e6;
+      color: #1f8ab8;
+    }
+
+    .wii-board-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Карточка-письмо в стиле Wii Memo */
+    .wii-memo-card {
+      background: #ffffff;
+      border: 2px solid #c8c8c8;
+      border-radius: 18px;
+      padding: 14px 18px;
+      box-shadow: inset 0 1px 0 #ffffff, 0 2px 5px rgba(0, 0, 0, 0.06);
+      position: relative;
+      user-select: text;
+    }
+
+    .wii-memo-card::after {
+      content: "";
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 8px;
+      height: 1px;
+      background: repeating-linear-gradient(90deg, #d8eef7 0px, #d8eef7 6px, transparent 6px, transparent 10px);
+      pointer-events: none;
+    }
+
+    .wii-memo-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e6e6e6;
+    }
+
+    .wii-memo-sender {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #229ed9;
+    }
+
+    .wii-mii-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #62c8f0 0%, #2ea7d8 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .wii-memo-date {
+      font-size: 12px;
+      font-weight: 700;
+      color: #7a7a7a;
+    }
+
+    .wii-memo-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: #333333;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding-bottom: 4px;
+    }
+
+    /* Форма создания письма / входа */
+    .wii-card-panel {
+      background: #ffffff;
+      border: 2px solid #c8c8c8;
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: inset 0 1px 0 #ffffff, 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .wii-card-panel h3 {
+      font-size: 18px;
+      font-weight: 800;
+      color: #2b2b2b;
+      margin-bottom: 6px;
+    }
+
+    .wii-card-panel p.hint {
+      font-size: 13px;
+      font-weight: 600;
+      color: #666666;
+      margin-bottom: 14px;
+    }
+
+    .wii-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .wii-input,
+    .wii-textarea {
+      width: 100%;
+      border: 2px solid #c6c6c6;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #2b2b2b;
+      background: #fafafa;
+      user-select: text;
+      outline: none;
+    }
+
+    .wii-input:focus,
+    .wii-textarea:focus {
+      border-color: #38b6e6;
+      background: #ffffff;
+    }
+
+    .wii-textarea {
+      min-height: 105px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    .wii-status-msg {
+      font-size: 13px;
+      font-weight: 800;
+      color: #c93b3b;
+      min-height: 18px;
+      margin-top: 8px;
+    }
+
+    .wii-status-msg.ok {
+      color: #1f8a52;
+    }
+
+    .wii-board-footer {
+      background: linear-gradient(180deg, #dcdcdc 0%, #c8c8c8 100%);
+      border-top: 3px solid #38b6e6;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .wii-board-empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: #6e6e6e;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Стартовое окно в классическом системном стиле Wii */
+    #wii-press-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #000000;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    #wii-press-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Затемнение при запуске канала */
+    #wii-fade-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: #000000;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.26s ease, visibility 0.26s ease;
+    }
+
+    #wii-fade-overlay.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .wii-press-card {
+      max-width: 620px;
+      width: 100%;
+      padding: 34px 38px;
+      border-radius: 24px;
+      border: 3px solid #b8b8b8;
+      background: linear-gradient(180deg, #fcfcfc 0%, #e6e6e6 100%);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 2px 0 #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      text-align: left;
+      color: #333333;
+    }
+
+    .wii-press-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .wii-press-title {
+      font-size: clamp(20px, 2.5vw, 25px);
+      font-weight: 800;
+      color: #262626;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .wii-press-hint {
+      font-size: 16px;
+      font-weight: 600;
+      color: #5c5c5c;
+      margin-bottom: 22px;
+    }
+
+    .wii-press-ok-btn {
+      padding: 10px 44px;
+      border-radius: 999px;
+      border: 3px solid #38b6e6;
+      background: linear-gradient(180deg, #ffffff 0%, #e2e2e2 100%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14), inset 0 2px 0 #ffffff;
+      font-size: 19px;
+      font-weight: 800;
+      color: #2b2b2b;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .wii-press-ok-btn:hover {
+      transform: scale(1.04);
+      background: linear-gradient(180deg, #ffffff 0%, #dcf2fb 100%);
+    }
+
+    .wii-press-ok-btn:active {
+      transform: scale(0.96);
+    }
+
+    .wii-press-icon-wrap {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wii-press-wiimote-img {
+      height: 175px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Кастомный курсор Wiimote */
+    #wiimote-cursor-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 99999;
+      will-change: transform;
+      display: none;
+    }
+
+    #wiimote-cursor-img {
+      width: 44px;
+      height: auto;
+      display: block;
+      margin-left: -12px;
+      margin-top: -4px;
+      filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.22));
+      will-change: transform;
+    }
+
+    @media (max-width: 768px) {
+      html, body {
+        overflow: auto;
+      }
+
+      .wii-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: auto;
+        padding: 16px;
+        gap: 12px;
+      }
+
+      .wii-channel {
+        min-height: 110px;
+      }
+
+      .wii-bottom-bar {
+        height: auto;
+        padding: 14px 20px;
+        gap: 12px;
+      }
+
+      .wii-round-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 18px;
+      }
+
+      .wii-time {
+        font-size: 28px;
+      }
+
+      .wii-date {
+        font-size: 15px;
+      }
+
+      .wii-board-topbar,
+      .wii-board-footer {
+        flex-wrap: wrap;
+        padding: 12px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="wii-fade-overlay" aria-hidden="true"></div>
+
+  <div id="wii-press-overlay" role="dialog" aria-modal="true">
+    <div class="wii-press-card">
+      <div class="wii-press-body">
+        <div class="wii-press-title">Подключите Wii Remote чтобы пользоваться меню.</div>
+        <div class="wii-press-hint">Нажмите любую кнопку на Wii Remote</div>
+        <button type="button" class="wii-press-ok-btn" id="wii-press-ok-btn">ОК</button>
+      </div>
+      <div class="wii-press-icon-wrap">
+        <img class="wii-press-wiimote-img" src="gfx/wiimote.png" alt="Wii Remote">
+      </div>
+    </div>
+  </div>
+
+  <div id="wiimote-cursor-wrap">
+    <img id="wiimote-cursor-img" src="gfx/cursour.png" alt="">
+  </div>
+
+  <div class="wii-screen">
+    <div class="wii-grid">
+      <!-- 1. Telegram Channel -->
+      <a href="https://t.me/agentsherntt" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner tg-channel" style="background-image: url('gfx/telegram.png');">
+        <div class="channel-banner-label">
+          <h3>Telegram Channel</h3>
+          <p>t.me/agentsherntt</p>
+        </div>
+      </a>
+
+      <!-- 2. itch.io Channel -->
+      <a href="https://agent-shern.itch.io/" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/itch.png');">
+        <div class="channel-banner-label">
+          <h3>itch.io Channel</h3>
+          <p>agent-shern.itch.io</p>
+        </div>
+      </a>
+
+      <!-- 3. OKNOGMDV (анимированный webp баннер) -->
+      <a href="https://oknoweb.ru" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner">
+        <img class="channel-banner-media" src="gfx/okno.webp" alt="OKNOGMDV" />
+        <div class="channel-banner-label">
+          <h3>OKNOGMDV</h3>
+          <p>oknoweb.ru</p>
+        </div>
+      </a>
+
+      <!-- 4. Cucumber Cut 2.0 -->
+      <a href="cucumbercut.exe" download="cucumbercut.exe" class="wii-channel active has-banner" style="background-image: url('gfx/cucumber%20cut.png');">
+        <div class="channel-banner-label">
+          <h3>Cucumber Cut 2.0</h3>
+          <p>Скачать игру (.exe)</p>
+        </div>
+      </a>
+
+      <!-- 5. Cucumber Cut 3.0 DEVBUILD -->
+      <a href="cucumbercut30.exe" download="cucumbercut30.exe" class="wii-channel active has-banner" style="background-image: url('gfx/ccut30.png');">
+        <div class="channel-banner-label">
+          <h3>Cucumber Cut 3.0 DEVBUILD</h3>
+          <p>Скачать игру (.exe)</p>
+        </div>
+      </a>
+
+      <!-- 6. Project Silicium -->
+      <a href="silicium.exe" download="silicium.exe" class="wii-channel active has-banner" style="background-image: url('gfx/silicium.png');">
+        <div class="channel-banner-label">
+          <h3>Project Silicium</h3>
+          <p>Скачать игру (.exe)</p>
+        </div>
+      </a>
+
+      <!-- 7. Zone Builder -->
+      <a href="zonebuilder.exe" download="zonebuilder.exe" class="wii-channel active has-banner" style="background-image: url('gfx/zonebuilder.png');">
+        <div class="channel-banner-label">
+          <h3>Zone Builder</h3>
+          <p>Скачать игру (.exe)</p>
+        </div>
+      </a>
+
+      <!-- 8. RGO_999 channel -->
+      <a href="https://t.me/RgoGamedev" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner tg-channel" style="background-image: url('gfx/rgo.png');">
+        <div class="channel-banner-label">
+          <h3>RGO_999 channel</h3>
+          <p>t.me/RgoGamedev</p>
+        </div>
+      </a>
+
+      <!-- Пустые слоты (4 штуки, всего 12 ячеек 4x3) -->
+      <div class="wii-channel empty"><span>Wii</span></div>
+      <div class="wii-channel empty"><span>Wii</span></div>
+      <div class="wii-channel empty"><span>Wii</span></div>
+      <div class="wii-channel empty"><span>Wii</span></div>
+    </div>
+
+    <div class="wii-bottom-bar">
+      <button type="button" class="wii-round-btn" id="wii-menu-btn" title="Настройки Wii">
+        <span>Wii</span>
+      </button>
+
+      <div class="wii-clock-area">
+        <div id="wii-time" class="wii-time">12:00</div>
+        <div id="wii-date" class="wii-date">Сб, 12/12</div>
+      </div>
+
+      <button type="button" class="wii-round-btn" id="wii-mail-btn" title="Доска сообщений Wii">
+        <span>✉</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Модальное окно настроек Wii -->
+  <div class="wii-modal" id="wii-settings-modal" role="dialog" aria-modal="true">
+    <div class="wii-modal-box">
+      <h2>Настройки Wii</h2>
+      <p>Управление эффектами каналов и производительностью для старых браузеров.</p>
+      <div class="wii-settings-list">
+        <div class="wii-setting-row">
+          <div>
+            <div class="wii-setting-label">ЭЛТ-полоски и лёгкий шум</div>
+            <div class="wii-setting-sub">Отображаются только внутри окон каналов</div>
+          </div>
+          <button type="button" class="wii-toggle-btn" id="toggle-crt-btn">ВКЛ</button>
+        </div>
+        <div class="wii-setting-row">
+          <div>
+            <div class="wii-setting-label">Тяжёлые эффекты (тени, переходы, анимации)</div>
+            <div class="wii-setting-sub">Отключает эффекты, нагружающие старые браузеры</div>
+          </div>
+          <button type="button" class="wii-toggle-btn" id="toggle-heavy-btn">ВКЛ</button>
+        </div>
+        <div class="wii-setting-row">
+          <div>
+            <div class="wii-setting-label">Музыка меню</div>
+            <div class="wii-setting-sub">Отключает фоновую музыку и мелодию запуска</div>
+          </div>
+          <button type="button" class="wii-toggle-btn" id="toggle-music-btn">ВКЛ</button>
+        </div>
+        <div class="wii-setting-row">
+          <div>
+            <div class="wii-setting-label">Звуки кликов</div>
+            <div class="wii-setting-sub">Отключает звуки нажатий</div>
+          </div>
+          <button type="button" class="wii-toggle-btn" id="toggle-sfx-btn">ВКЛ</button>
+        </div>
+      </div>
+      <button type="button" class="wii-back-btn" id="settings-close">Меню Wii</button>
+    </div>
+  </div>
+
+  <!-- Доска сообщений Wii (Форум) -->
+  <div class="wii-modal" id="wii-modal" role="dialog" aria-modal="true">
+    <div class="wii-board-window">
+      <div class="wii-board-topbar">
+        <div class="wii-board-title-wrap">
+          <div class="wii-board-mail-badge">✉</div>
+          <div>
+            <div class="wii-board-title">Доска сообщений Wii</div>
+            <div class="wii-board-subtitle" id="board-mode-subtitle">Общий форум сообщества</div>
+          </div>
+        </div>
+
+        <div class="wii-board-account-pill" id="board-account-pill">
+          <span id="board-account-text">Гость</span>
+          <button type="button" class="wii-pill-btn" id="board-quick-auth-btn">Войти</button>
+        </div>
+      </div>
+
+      <div class="wii-board-tabs">
+        <button type="button" class="wii-board-tab active" data-board-tab="feed">Лента писем</button>
+        <button type="button" class="wii-board-tab" data-board-tab="write">Написать письмо</button>
+        <button type="button" class="wii-board-tab" data-board-tab="account">Аккаунт Mii</button>
+      </div>
+
+      <!-- Вкладка 1: Лента сообщений -->
+      <div class="wii-board-content" id="board-view-feed">
+        <div id="wii-forum-feed"></div>
+      </div>
+
+      <!-- Вкладка 2: Написать сообщение -->
+      <div class="wii-board-content" id="board-view-write" style="display: none;">
+        <div class="wii-card-panel">
+          <h3>Новое сообщение на доску</h3>
+          <p class="hint" id="write-hint">Письмо появится в общей ленте форума.</p>
+          <form id="wii-post-form">
+            <div class="wii-field-group">
+              <textarea class="wii-textarea" id="post-message-input" placeholder="Введите текст сообщения..." maxlength="500"></textarea>
+            </div>
+            <button type="submit" class="wii-back-btn" id="post-submit-btn">Отправить на доску</button>
+            <div class="wii-status-msg" id="write-status"></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Вкладка 3: Вход и регистрация -->
+      <div class="wii-board-content" id="board-view-account" style="display: none;">
+        <div class="wii-card-panel" id="account-guest-panel">
+          <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <button type="button" class="wii-pill-btn" id="auth-mode-login">Вход</button>
+            <button type="button" class="wii-pill-btn secondary" id="auth-mode-register">Регистрация</button>
+          </div>
+          <h3 id="auth-panel-title">Вход в аккаунт</h3>
+          <p class="hint" id="auth-panel-hint">Используйте логин и пароль, чтобы публиковать сообщения.</p>
+          <form id="wii-auth-form">
+            <div class="wii-field-group">
+              <input type="text" class="wii-input" id="auth-login-input" placeholder="Никнейм или Email" maxlength="48" required />
+              <input type="password" class="wii-input" id="auth-pass-input" placeholder="Пароль (минимум 6 символов)" maxlength="64" required />
+            </div>
+            <button type="submit" class="wii-back-btn" id="auth-submit-btn">Войти</button>
+            <div class="wii-status-msg" id="auth-status"></div>
+          </form>
+        </div>
+
+        <div class="wii-card-panel" id="account-logged-panel" style="display: none;">
+          <h3>Профиль активен</h3>
+          <p class="hint">Вы вошли как <strong id="logged-user-name" style="color: #229ed9;"></strong></p>
+          <button type="button" class="wii-pill-btn secondary" id="board-logout-btn">Выйти из аккаунта</button>
+        </div>
+      </div>
+
+      <div class="wii-board-footer">
+        <button type="button" class="wii-back-btn" id="modal-close">Меню Wii</button>
+        <button type="button" class="wii-pill-btn" id="board-refresh-btn">Обновить ленту</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (function () {
+      // =========================================================================
+      // НАСТРОЙКИ SUPABASE ДЛЯ GITHUB PAGES
+      // Вставьте свои Project URL и anon public key из Project Settings -> API:
+      // =========================================================================
+      const SUPABASE_URL = 'https://chfqmuhxrozvmcbpsvnc.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_x6-IrT-Wb-mOjPOeGyeEmw__-Yw0u3T';
+
+      const isSupabaseConfigured =
+        SUPABASE_URL.startsWith('https://') &&
+        SUPABASE_ANON_KEY &&
+        SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY' &&
+        typeof window.supabase !== 'undefined';
+
+      const sb = isSupabaseConfigured
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+      const settingsState = {
+        crt: true,
+        heavyEffects: true,
+        music: true,
+        sfx: true
+      };
+
+      let noiseTimer = null;
+      const noiseCanvases = [];
+
+      function initChannelNoise() {
+        const channels = document.querySelectorAll('.wii-channel');
+        channels.forEach((ch) => {
+          const canvas = document.createElement('canvas');
+          canvas.className = 'channel-noise-canvas';
+          canvas.width = 96;
+          canvas.height = 64;
+          ch.appendChild(canvas);
+          noiseCanvases.push(canvas);
+        });
+      }
+
+      function renderNoiseFrame() {
+        if (!settingsState.crt || !settingsState.heavyEffects) return;
+        noiseCanvases.forEach((canvas) => {
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          const img = ctx.createImageData(canvas.width, canvas.height);
+          const data = img.data;
+          for (let i = 0; i < data.length; i += 4) {
+            const v = (Math.random() * 255) | 0;
+            data[i] = v;
+            data[i + 1] = v;
+            data[i + 2] = v;
+            data[i + 3] = 28;
+          }
+          ctx.putImageData(img, 0, 0);
+        });
+      }
+
+      function syncNoiseLoop() {
+        if (noiseTimer) {
+          clearInterval(noiseTimer);
+          noiseTimer = null;
+        }
+        if (settingsState.crt && settingsState.heavyEffects) {
+          renderNoiseFrame();
+          noiseTimer = setInterval(renderNoiseFrame, 120);
+        }
+      }
+
+      function applySettingsUI() {
+        document.body.classList.toggle('no-crt', !settingsState.crt);
+        document.body.classList.toggle('lite-effects', !settingsState.heavyEffects);
+
+        noiseCanvases.forEach((c) => {
+          c.style.display = settingsState.crt && settingsState.heavyEffects ? 'block' : 'none';
+        });
+
+        const crtBtn = document.getElementById('toggle-crt-btn');
+        if (crtBtn) {
+          crtBtn.textContent = settingsState.crt ? 'ВКЛ' : 'ВЫКЛ';
+          crtBtn.classList.toggle('off', !settingsState.crt);
+        }
+
+        const heavyBtn = document.getElementById('toggle-heavy-btn');
+        if (heavyBtn) {
+          heavyBtn.textContent = settingsState.heavyEffects ? 'ВКЛ' : 'ВЫКЛ';
+          heavyBtn.classList.toggle('off', !settingsState.heavyEffects);
+        }
+
+        const musicBtn = document.getElementById('toggle-music-btn');
+        if (musicBtn) {
+          musicBtn.textContent = settingsState.music ? 'ВКЛ' : 'ВЫКЛ';
+          musicBtn.classList.toggle('off', !settingsState.music);
+        }
+
+        const sfxBtn = document.getElementById('toggle-sfx-btn');
+        if (sfxBtn) {
+          sfxBtn.textContent = settingsState.sfx ? 'ВКЛ' : 'ВЫКЛ';
+          sfxBtn.classList.toggle('off', !settingsState.sfx);
+        }
+
+        syncAudioState();
+        syncNoiseLoop();
+      }
+
+      const extraStyle = document.createElement('style');
+      extraStyle.textContent = `
+        body.no-crt .wii-channel::before,
+        body.no-crt .wii-channel::after,
+        body.no-crt .wii-channel .channel-noise-canvas {
+          display: none !important;
+        }
+      `;
+      document.head.appendChild(extraStyle);
+
+      let startAudio = null;
+      let menuAudio = null;
+      let clickAudio = null;
+      let launchAudio = null;
+
+      initChannelNoise();
+      applySettingsUI();
+
+      function dismissOverlay() {
+        const overlay = document.getElementById('wii-press-overlay');
+        if (overlay) {
+          overlay.classList.add('hidden');
+          overlay.style.display = 'none';
+        }
+      }
+
+      // 1. Синхронизация часов и даты
+      const days = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+      function syncWiiClock() {
+        const timeEl = document.getElementById('wii-time');
+        const dateEl = document.getElementById('wii-date');
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+
+        if (timeEl) timeEl.textContent = `${hours}:${minutes}`;
+        if (dateEl) {
+          const dayName = days[now.getDay()];
+          const day = String(now.getDate()).padStart(2, '0');
+          const month = String(now.getMonth() + 1).padStart(2, '0');
+          dateEl.textContent = `${dayName}, ${day}/${month}`;
+        }
+      }
+      syncWiiClock();
+      setInterval(syncWiiClock, 1000);
+      window.addEventListener('focus', syncWiiClock);
+
+      // 2. Стартовое окно, аудио и звуки клика / запуска канала
+      try {
+        startAudio = new Audio('sfx/start.mp3');
+        menuAudio = new Audio('sfx/menu.mp3');
+        clickAudio = new Audio('sfx/click.wav');
+        launchAudio = new Audio('sfx/launch.wav');
+        menuAudio.loop = true;
+        startAudio.addEventListener('ended', () => {
+          if (!settingsState.music || !menuAudio) return;
+          menuAudio.play().catch(() => {});
+        });
+      } catch (e) {}
+
+      let started = false;
+
+      function syncAudioState() {
+        if (startAudio) {
+          try {
+            startAudio.muted = !settingsState.music;
+            if (!settingsState.music) startAudio.pause();
+          } catch (e) {}
+        }
+        if (menuAudio) {
+          try {
+            menuAudio.muted = !settingsState.music;
+            if (!settingsState.music) {
+              menuAudio.pause();
+            } else if (started && menuAudio.paused && (!startAudio || startAudio.ended || startAudio.paused)) {
+              menuAudio.play().catch(() => {});
+            }
+          } catch (e) {}
+        }
+        if (clickAudio) {
+          try {
+            clickAudio.muted = !settingsState.sfx;
+          } catch (e) {}
+        }
+        if (launchAudio) {
+          try {
+            launchAudio.muted = !settingsState.sfx;
+          } catch (e) {}
+        }
+      }
+
+      function playClick() {
+        if (!settingsState.sfx || !clickAudio) return;
+        try {
+          clickAudio.currentTime = 0;
+          clickAudio.play().catch(() => {});
+        } catch (e) {}
+      }
+
+      function playLaunch() {
+        if (!settingsState.sfx || !launchAudio) return;
+        try {
+          launchAudio.currentTime = 0;
+          launchAudio.play().catch(() => {});
+        } catch (e) {}
+      }
+
+      function startMenuOnce() {
+        if (started) return;
+        started = true;
+        dismissOverlay();
+        if (!settingsState.music) return;
+        if (startAudio) {
+          startAudio.play().catch(() => {
+            if (menuAudio) menuAudio.play().catch(() => {});
+          });
+        }
+      }
+
+      const okBtn = document.getElementById('wii-press-ok-btn');
+      if (okBtn) {
+        okBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          startMenuOnce();
+          playClick();
+        });
+      }
+
+      window.addEventListener('pointerdown', (e) => {
+        if (!started) {
+          startMenuOnce();
+        }
+        if (!e.target.closest('a.wii-channel')) {
+          playClick();
+        }
+      });
+
+      window.addEventListener('keydown', () => {
+        if (!started) {
+          startMenuOnce();
+        }
+      });
+
+      // Запуск канала: затемнение экрана + sfx/launch.wav + переход/скачивание
+      const fadeOverlay = document.getElementById('wii-fade-overlay');
+      let isLaunchingChannel = false;
+
+      document.querySelectorAll('a.wii-channel').forEach((channelLink) => {
+        channelLink.addEventListener('click', (e) => {
+          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          const href = channelLink.getAttribute('href');
+          if (!href || isLaunchingChannel) return;
+
+          e.preventDefault();
+          isLaunchingChannel = true;
+          playLaunch();
+
+          if (fadeOverlay) {
+            fadeOverlay.classList.add('active');
+          }
+
+          const target = channelLink.getAttribute('target');
+          const downloadName = channelLink.getAttribute('download');
+          const fadeDuration = settingsState.heavyEffects ? 280 : 60;
+
+          setTimeout(() => {
+            if (downloadName !== null) {
+              const tempLink = document.createElement('a');
+              tempLink.href = href;
+              tempLink.download = downloadName || '';
+              document.body.appendChild(tempLink);
+              tempLink.click();
+              tempLink.remove();
+            } else if (target === '_blank') {
+              window.open(href, '_blank', 'noopener,noreferrer');
+            } else {
+              window.location.href = href;
+            }
+
+            setTimeout(() => {
+              if (fadeOverlay) {
+                fadeOverlay.classList.remove('active');
+              }
+              isLaunchingChannel = false;
+            }, 400);
+          }, fadeDuration);
+        });
+      });
+
+      // 3. Кастомный курсор Wiimote
+      const wrap = document.getElementById('wiimote-cursor-wrap');
+      const img = document.getElementById('wiimote-cursor-img');
+      if (wrap && img) {
+        let mouseX = -100, mouseY = -100;
+        let lastX = -100;
+        let targetAngle = 0;
+        let currentAngle = 0;
+        let recoilScale = 1;
+        let recoilY = 0;
+        let isVisible = false;
+
+        window.addEventListener('pointermove', (e) => {
+          if (!isVisible) {
+            isVisible = true;
+            wrap.style.display = 'block';
+            lastX = e.clientX;
+          }
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          const deltaX = mouseX - lastX;
+          targetAngle = Math.max(-25, Math.min(25, deltaX * 1.1));
+          lastX = mouseX;
+        });
+
+        document.addEventListener('mouseleave', () => {
+          isVisible = false;
+          wrap.style.display = 'none';
+        });
+
+        window.addEventListener('pointerdown', () => {
+          if (!settingsState.heavyEffects) return;
+          recoilScale = 0.82;
+          recoilY = 5;
+        });
+
+        function animateWiimote(time) {
+          if (isVisible) {
+            if (!settingsState.heavyEffects) {
+              wrap.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+              img.style.transform = 'none';
+            } else {
+              const tremorX = Math.sin(time * 0.011) * 1.3 + Math.cos(time * 0.023) * 0.7;
+              const tremorY = Math.cos(time * 0.013) * 1.3 + Math.sin(time * 0.019) * 0.7;
+              const tremorAngle = Math.sin(time * 0.008) * 1.5;
+
+              currentAngle += (targetAngle - currentAngle) * 0.15;
+              targetAngle *= 0.85;
+
+              recoilScale += (1 - recoilScale) * 0.22;
+              recoilY += (0 - recoilY) * 0.22;
+
+              wrap.style.transform = `translate3d(${mouseX + tremorX}px, ${mouseY + tremorY + recoilY}px, 0)`;
+              img.style.transform = `rotate(${currentAngle + tremorAngle}deg) scale(${recoilScale})`;
+            }
+          }
+          requestAnimationFrame(animateWiimote);
+        }
+        requestAnimationFrame(animateWiimote);
+      }
+
+      // 4. Настройки Wii
+      const settingsModal = document.getElementById('wii-settings-modal');
+      const settingsClose = document.getElementById('settings-close');
+      const toggleCrtBtn = document.getElementById('toggle-crt-btn');
+      const toggleHeavyBtn = document.getElementById('toggle-heavy-btn');
+      const toggleMusicBtn = document.getElementById('toggle-music-btn');
+      const toggleSfxBtn = document.getElementById('toggle-sfx-btn');
+      const menuBtn = document.getElementById('wii-menu-btn');
+
+      if (menuBtn && settingsModal) {
+        menuBtn.addEventListener('click', () => settingsModal.classList.add('open'));
+      }
+      if (settingsClose && settingsModal) {
+        settingsClose.addEventListener('click', () => settingsModal.classList.remove('open'));
+      }
+      if (settingsModal) {
+        settingsModal.addEventListener('click', (e) => {
+          if (e.target === settingsModal) settingsModal.classList.remove('open');
+        });
+      }
+      if (toggleCrtBtn) {
+        toggleCrtBtn.addEventListener('click', () => {
+          settingsState.crt = !settingsState.crt;
+          applySettingsUI();
+        });
+      }
+      if (toggleHeavyBtn) {
+        toggleHeavyBtn.addEventListener('click', () => {
+          settingsState.heavyEffects = !settingsState.heavyEffects;
+          applySettingsUI();
+        });
+      }
+      if (toggleMusicBtn) {
+        toggleMusicBtn.addEventListener('click', () => {
+          settingsState.music = !settingsState.music;
+          applySettingsUI();
+        });
+      }
+      if (toggleSfxBtn) {
+        toggleSfxBtn.addEventListener('click', () => {
+          settingsState.sfx = !settingsState.sfx;
+          applySettingsUI();
+        });
+      }
+
+      // 5. Доска сообщений Wii (Форум с поддержкой Supabase и локальным резервом)
+      const modal = document.getElementById('wii-modal');
+      const modalClose = document.getElementById('modal-close');
+      const mailBtn = document.getElementById('wii-mail-btn');
+
+      const boardSubtitle = document.getElementById('board-mode-subtitle');
+      const accountText = document.getElementById('board-account-text');
+      const quickAuthBtn = document.getElementById('board-quick-auth-btn');
+      const refreshBtn = document.getElementById('board-refresh-btn');
+
+      const tabButtons = document.querySelectorAll('.wii-board-tab');
+      const viewFeed = document.getElementById('board-view-feed');
+      const viewWrite = document.getElementById('board-view-write');
+      const viewAccount = document.getElementById('board-view-account');
+
+      const feedContainer = document.getElementById('wii-forum-feed');
+      const postForm = document.getElementById('wii-post-form');
+      const postInput = document.getElementById('post-message-input');
+      const postSubmitBtn = document.getElementById('post-submit-btn');
+      const writeHint = document.getElementById('write-hint');
+      const writeStatus = document.getElementById('write-status');
+
+      const guestPanel = document.getElementById('account-guest-panel');
+      const loggedPanel = document.getElementById('account-logged-panel');
+      const loggedUserName = document.getElementById('logged-user-name');
+      const logoutBtn = document.getElementById('board-logout-btn');
+
+      const authModeLoginBtn = document.getElementById('auth-mode-login');
+      const authModeRegisterBtn = document.getElementById('auth-mode-register');
+      const authPanelTitle = document.getElementById('auth-panel-title');
+      const authPanelHint = document.getElementById('auth-panel-hint');
+      const authForm = document.getElementById('wii-auth-form');
+      const authLoginInput = document.getElementById('auth-login-input');
+      const authPassInput = document.getElementById('auth-pass-input');
+      const authSubmitBtn = document.getElementById('auth-submit-btn');
+      const authStatus = document.getElementById('auth-status');
+
+      const LOCAL_USERS_KEY = 'wii_board_users_v2';
+      const LOCAL_SESSION_KEY = 'wii_board_session_v2';
+      const LOCAL_POSTS_KEY = 'wii_board_posts_v2';
+
+      let authMode = 'login';
+      let currentUserNick = '';
+
+      if (boardSubtitle) {
+        boardSubtitle.textContent = sb
+          ? 'Общий форум сообщества (онлайн)'
+          : 'Локальная доска сообщений (вставьте ключи Supabase для общего доступа)';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatPostDate(isoOrText) {
+        const d = new Date(isoOrText);
+        if (Number.isNaN(d.getTime())) return String(isoOrText || '');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mo = String(d.getMonth() + 1).padStart(2, '0');
+        return `${dd}/${mo} ${hh}:${mm}`;
+      }
+
+      function setStatus(el, msg, ok) {
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.toggle('ok', Boolean(ok));
+      }
+
+      function switchBoardTab(tabName) {
+        tabButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.boardTab === tabName);
+        });
+        if (viewFeed) viewFeed.style.display = tabName === 'feed' ? 'flex' : 'none';
+        if (viewWrite) viewWrite.style.display = tabName === 'write' ? 'flex' : 'none';
+        if (viewAccount) viewAccount.style.display = tabName === 'account' ? 'flex' : 'none';
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchBoardTab(btn.dataset.boardTab);
+        });
+      });
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        if (authModeLoginBtn) {
+          authModeLoginBtn.classList.toggle('secondary', mode !== 'login');
+        }
+        if (authModeRegisterBtn) {
+          authModeRegisterBtn.classList.toggle('secondary', mode !== 'register');
+        }
+        if (authPanelTitle) {
+          authPanelTitle.textContent = mode === 'login' ? 'Вход в аккаунт' : 'Регистрация аккаунта Mii';
+        }
+        if (authPanelHint) {
+          authPanelHint.textContent = sb
+            ? 'Можно ввести Email или простой никнейм (автоматически привяжется к домену форума).'
+            : 'Создайте никнейм и пароль для публикации писем.';
+        }
+        if (authSubmitBtn) {
+          authSubmitBtn.textContent = mode === 'login' ? 'Войти' : 'Зарегистрироваться';
+        }
+        setStatus(authStatus, '', false);
+      }
+
+      if (authModeLoginBtn) authModeLoginBtn.addEventListener('click', () => setAuthMode('login'));
+      if (authModeRegisterBtn) authModeRegisterBtn.addEventListener('click', () => setAuthMode('register'));
+
+      // Позволяет вводить либо обычный email, либо просто никнейм для Supabase Auth
+      function normalizeAuthIdentity(rawInput) {
+        const clean = rawInput.trim();
+        if (clean.includes('@')) {
+          return {
+            email: clean.toLowerCase(),
+            nick: clean.split('@')[0]
+          };
+        }
+        const safeSlug = clean.toLowerCase().replace(/[^a-z0-9._-]/g, '_');
+        return {
+          email: `${safeSlug || 'mii_user'}@wiiboard.local`,
+          nick: clean
+        };
+      }
+
+      function updateAccountUI() {
+        const isLogged = Boolean(currentUserNick);
+        if (accountText) {
+          accountText.innerHTML = isLogged
+            ? `Mii: <span class="nick">${escapeHtml(currentUserNick)}</span>`
+            : 'Гость';
+        }
+        if (quickAuthBtn) {
+          quickAuthBtn.textContent = isLogged ? 'Профиль' : 'Войти';
+        }
+        if (guestPanel) guestPanel.style.display = isLogged ? 'none' : 'block';
+        if (loggedPanel) loggedPanel.style.display = isLogged ? 'block' : 'none';
+        if (loggedUserName) loggedUserName.textContent = currentUserNick;
+
+        if (postInput) postInput.disabled = !isLogged;
+        if (postSubmitBtn) postSubmitBtn.disabled = !isLogged;
+        if (writeHint) {
+          writeHint.textContent = isLogged
+            ? `Отправка от имени ${currentUserNick}.`
+            : 'Чтобы оставить письмо, сначала войдите или зарегистрируйтесь во вкладке «Аккаунт Mii».';
+        }
+      }
+
+      async function syncSession() {
+        if (sb) {
+          const { data } = await sb.auth.getSession();
+          const user = data && data.session ? data.session.user : null;
+          if (user) {
+            currentUserNick =
+              (user.user_metadata && user.user_metadata.nick) ||
+              (user.email ? user.email.split('@')[0] : 'Mii');
+          } else {
+            currentUserNick = '';
+          }
+        } else {
+          currentUserNick = localStorage.getItem(LOCAL_SESSION_KEY) || '';
+        }
+        updateAccountUI();
+      }
+
+      async function loadForumFeed() {
+        if (!feedContainer) return;
+        feedContainer.innerHTML = '<div class="wii-board-empty">Загрузка писем...</div>';
+
+        let posts = [];
+        if (sb) {
+          const { data, error } = await sb
+            .from('posts')
+            .select('author, text, created_at')
+            .order('created_at', { ascending: false })
+            .limit(50);
+
+          if (error) {
+            feedContainer.innerHTML = `<div class="wii-board-empty">Ошибка загрузки: ${escapeHtml(error.message)}</div>`;
+            return;
+          }
+          posts = data || [];
+        } else {
+          try {
+            posts = JSON.parse(localStorage.getItem(LOCAL_POSTS_KEY) || '[]');
+          } catch (e) {
+            posts = [];
+          }
+        }
+
+        if (!posts.length) {
+          feedContainer.innerHTML = '<div class="wii-board-empty">На доске пока нет писем. Нажмите «Написать письмо», чтобы оставить первое!</div>';
+          return;
+        }
+
+        feedContainer.innerHTML = posts.map((p) => {
+          const author = p.author || 'Mii';
+          const initial = author.charAt(0).toUpperCase();
+          return `
+            <div class="wii-memo-card">
+              <div class="wii-memo-head">
+                <div class="wii-memo-sender">
+                  <span class="wii-mii-avatar">${escapeHtml(initial)}</span>
+                  <span>${escapeHtml(author)}</span>
+                </div>
+                <span class="wii-memo-date">${escapeHtml(formatPostDate(p.created_at))}</span>
+              </div>
+              <div class="wii-memo-text">${escapeHtml(p.text)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (quickAuthBtn) {
+        quickAuthBtn.addEventListener('click', () => switchBoardTab('account'));
+      }
+
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => loadForumFeed());
+      }
+
+      if (authForm) {
+        authForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const rawLogin = authLoginInput ? authLoginInput.value.trim() : '';
+          const password = authPassInput ? authPassInput.value : '';
+
+          if (rawLogin.length < 2) {
+            setStatus(authStatus, 'Введите никнейм или email (минимум 2 символа).', false);
+            return;
+          }
+          if (password.length < 6) {
+            setStatus(authStatus, 'Пароль должен быть не короче 6 символов.', false);
+            return;
+          }
+
+          if (sb) {
+            const { email, nick } = normalizeAuthIdentity(rawLogin);
+            if (authMode === 'register') {
+              const { error } = await sb.auth.signUp({
+                email,
+                password,
+                options: { data: { nick } }
+              });
+              if (error) {
+                setStatus(authStatus, `Ошибка регистрации: ${error.message}`, false);
+                return;
+              }
+              setStatus(authStatus, 'Аккаунт Mii создан!', true);
+            } else {
+              const { error } = await sb.auth.signInWithPassword({ email, password });
+              if (error) {
+                setStatus(authStatus, 'Неверный логин или пароль.', false);
+                return;
+              }
+              setStatus(authStatus, 'Вход выполнен!', true);
+            }
+            if (authPassInput) authPassInput.value = '';
+            await syncSession();
+            switchBoardTab('write');
+          } else {
+            let users = {};
+            try {
+              users = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '{}');
+            } catch (err) {}
+
+            if (authMode === 'register') {
+              if (users[rawLogin]) {
+                setStatus(authStatus, 'Этот никнейм уже занят.', false);
+                return;
+              }
+              users[rawLogin] = password;
+              localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
+              localStorage.setItem(LOCAL_SESSION_KEY, rawLogin);
+              setStatus(authStatus, 'Локальный аккаунт создан!', true);
+            } else {
+              if (!users[rawLogin] || users[rawLogin] !== password) {
+                setStatus(authStatus, 'Неверный никнейм или пароль.', false);
+                return;
+              }
+              localStorage.setItem(LOCAL_SESSION_KEY, rawLogin);
+              setStatus(authStatus, 'Вход выполнен!', true);
+            }
+            if (authPassInput) authPassInput.value = '';
+            await syncSession();
+            switchBoardTab('write');
+          }
+        });
+      }
+
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', async () => {
+          if (sb) {
+            await sb.auth.signOut();
+          } else {
+            localStorage.removeItem(LOCAL_SESSION_KEY);
+          }
+          await syncSession();
+          setStatus(authStatus, 'Вы вышли из аккаунта.', true);
+        });
+      }
+
+      if (postForm) {
+        postForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!currentUserNick) {
+            setStatus(writeStatus, 'Сначала войдите в аккаунт.', false);
+            return;
+          }
+          const text = postInput ? postInput.value.trim() : '';
+          if (!text) {
+            setStatus(writeStatus, 'Введите текст письма.', false);
+            return;
+          }
+
+          if (sb) {
+            const { error } = await sb.from('posts').insert([
+              { author: currentUserNick, text }
+            ]);
+            if (error) {
+              setStatus(writeStatus, `Ошибка отправки: ${error.message}`, false);
+              return;
+            }
+          } else {
+            let posts = [];
+            try {
+              posts = JSON.parse(localStorage.getItem(LOCAL_POSTS_KEY) || '[]');
+            } catch (err) {}
+            posts.unshift({
+              author: currentUserNick,
+              text,
+              created_at: new Date().toISOString()
+            });
+            localStorage.setItem(LOCAL_POSTS_KEY, JSON.stringify(posts));
+          }
+
+          if (postInput) postInput.value = '';
+          setStatus(writeStatus, 'Письмо отправлено на доску!', true);
+          await loadForumFeed();
+          switchBoardTab('feed');
+        });
+      }
+
+      async function openWiiBoard() {
+        if (!modal) return;
+        modal.classList.add('open');
+        setStatus(writeStatus, '', false);
+        setStatus(authStatus, '', false);
+        await syncSession();
+        await loadForumFeed();
+      }
+
+      function closeModal() {
+        if (!modal) return;
+        modal.classList.remove('open');
+      }
+
+      if (mailBtn) {
+        mailBtn.addEventListener('click', openWiiBoard);
+      }
+      if (modalClose) modalClose.addEventListener('click', closeModal);
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
