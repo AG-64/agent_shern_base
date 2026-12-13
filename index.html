@@ -1643,6 +1643,7 @@
       let launchAudio = null;
       let started = false;
       let pendingMusicResume = false;
+      let overlayDismissedAt = 0;
 
       function isTabFocusedForMusic() {
         return !document.hidden && (typeof document.hasFocus !== 'function' || document.hasFocus());
@@ -1794,7 +1795,8 @@
 
       function dismissOverlay() {
         const overlay = document.getElementById('wii-press-overlay');
-        if (overlay) {
+        if (overlay && !overlay.classList.contains('hidden')) {
+          overlayDismissedAt = performance.now();
           overlay.classList.add('hidden');
           overlay.style.display = 'none';
         }
@@ -1875,15 +1877,30 @@
       const okBtn = document.getElementById('wii-press-ok-btn');
       if (okBtn) {
         okBtn.addEventListener('click', (e) => {
+          e.preventDefault();
           e.stopPropagation();
           startMenuOnce();
           playClick();
         });
       }
 
+      const pressOverlayEl = document.getElementById('wii-press-overlay');
+      if (pressOverlayEl) {
+        pressOverlayEl.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!started) {
+            startMenuOnce();
+            playClick();
+          }
+        });
+      }
+
       window.addEventListener('pointerdown', (e) => {
         if (!started) {
           startMenuOnce();
+          playClick();
+          return;
         }
         if (!e.target.closest('a.wii-channel')) {
           playClick();
@@ -1924,6 +1941,12 @@
 
       document.querySelectorAll('a.wii-channel').forEach((channelLink) => {
         channelLink.addEventListener('click', (e) => {
+          if (performance.now() - overlayDismissedAt < 450) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+
           if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           const href = channelLink.getAttribute('href');
           if (!href || isLaunchingChannel) return;
