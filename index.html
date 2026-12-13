@@ -9,7 +9,7 @@
     @import url('https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css');
 
     * {
-      box-sizing: border-box;https://185.155.19.224:25565/api/generate
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
       font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -38,6 +38,16 @@
         #e4e4e4 2px,
         #e4e4e4 4px
       );
+    }
+
+    html.mobile-mode,
+    body.mobile-mode {
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      height: auto !important;
+      min-height: 100dvh;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
     }
 
     body.lite-effects .wii-channel::before,
@@ -1031,35 +1041,31 @@
     }
 
     /* ==================== МОБИЛЬНЫЙ РЕЖИМ ==================== */
-    body.mobile-mode {
-      overflow-y: auto;
-      overflow-x: hidden;
-      height: auto;
-      min-height: 100dvh;
-    }
-
     body.mobile-mode #wiimote-cursor-wrap {
       display: none !important;
     }
 
     body.mobile-mode .wii-screen {
+      display: block;
       min-height: 100dvh;
       height: auto;
-      padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
     }
 
     body.mobile-mode .wii-grid {
+      display: grid;
       grid-template-columns: repeat(2, 1fr);
       grid-template-rows: auto;
-      padding: 14px 14px 18px;
+      padding: 14px 14px 24px;
       gap: 12px;
-      flex: none;
+      height: auto;
     }
 
     body.mobile-mode .wii-channel {
       aspect-ratio: 16 / 11;
       min-height: 112px;
       border-radius: 18px;
+      touch-action: pan-y;
     }
 
     body.mobile-mode .wii-channel:hover {
@@ -1255,21 +1261,21 @@
 
   <div class="wii-screen">
     <div class="wii-grid">
-      <a href="s://t.me/agentsherntt" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner tg-channel" style="background-image: url('gfx/telegram.png');">
+      <a href="https://t.me/agentsherntt" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner tg-channel" style="background-image: url('gfx/telegram.png');">
         <div class="channel-banner-label">
           <h3>Telegram Channel</h3>
           <p>t.me/agentsherntt</p>
         </div>
       </a>
 
-      <a href="s://agent-shern.itch.io/" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/itch.png');">
+      <a href="https://agent-shern.itch.io/" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/itch.png');">
         <div class="channel-banner-label">
           <h3>itch.io Channel</h3>
           <p>agent-shern.itch.io</p>
         </div>
       </a>
 
-      <a href="s://oknoweb.ru" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner">
+      <a href="https://oknoweb.ru" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner">
         <img class="channel-banner-media" src="gfx/okno.webp" alt="OKNOGMDV" />
         <div class="channel-banner-label">
           <h3>OKNOGMDV</h3>
@@ -1277,7 +1283,7 @@
         </div>
       </a>
 
-      <a href="s://agent-shern.itch.io/cucumber-cut" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/cucumber cut.png');">
+      <a href="https://agent-shern.itch.io/cucumber-cut" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/cucumber cut.png');">
         <div class="channel-banner-label">
           <h3>Cucumber Cut 2.0</h3>
           <p>itch.io</p>
@@ -1291,35 +1297,35 @@
         </div>
       </a>
 
-      <a href="s://agent-shern.itch.io/project-silicium" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/silicium.png');">
+      <a href="https://agent-shern.itch.io/project-silicium" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/silicium.png');">
         <div class="channel-banner-label">
           <h3>Project Silicium</h3>
           <p>itch.io</p>
         </div>
       </a>
 
-      <a href="s://rgo-999.itch.io/cubenastice" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/cubenaustice.png');">
+      <a href="https://rgo-999.itch.io/cubenastice" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/cubenaustice.png');">
         <div class="channel-banner-label">
           <h3>Cubnaustice</h3>
           <p>itch.io</p>
         </div>
       </a>
 
-      <a href="s://oknogmdv.itch.io/deadays" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/deadays.png');">
+      <a href="https://oknogmdv.itch.io/deadays" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/deadays.png');">
         <div class="channel-banner-label">
           <h3>Deadays</h3>
           <p>itch.io</p>
         </div>
       </a>
 
-      <a href="s://oknogmdv.itch.io/brainshtorm" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/bs.png');">
+      <a href="https://oknogmdv.itch.io/brainshtorm" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner itch-channel" style="background-image: url('gfx/bs.png');">
         <div class="channel-banner-label">
           <h3>Brainstorm</h3>
           <p>itch.io</p>
         </div>
       </a>
 
-      <a href="s://t.me/RgoGamedev" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner tg-channel" style="background-image: url('gfx/rgo.png');">
+      <a href="https://t.me/RgoGamedev" target="_blank" rel="noopener noreferrer" class="wii-channel active has-banner tg-channel" style="background-image: url('gfx/rgo.png');">
         <div class="channel-banner-label">
           <h3>RGO_999 channel</h3>
           <p>t.me/RgoGamedev</p>
@@ -1521,10 +1527,10 @@
     </div>
   </div>
 
-  <script src="s://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (function () {
-      const SUPABASE_URL = 's://chfqmuhxrozvmcbpsvnc.supabase.co';
+      const SUPABASE_URL = 'https://chfqmuhxrozvmcbpsvnc.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_x6-IrT-Wb-mOjPOeGyeEmw__-Yw0u3T';
       const RADIOHEAD_API_URL = 'https://185.155.19.224:25565/api/generate';
 
@@ -1599,10 +1605,28 @@
         }
       }
 
+      const wrap = document.getElementById('wiimote-cursor-wrap');
+      const img = document.getElementById('wiimote-cursor-img');
+      let lastPointerX = window.innerWidth / 2;
+      let lastPointerY = window.innerHeight / 2;
+      let cursorVisible = false;
+
       function applySettingsUI() {
+        document.documentElement.classList.toggle('mobile-mode', settingsState.mobile);
         document.body.classList.toggle('mobile-mode', settingsState.mobile);
         document.body.classList.toggle('no-crt', !settingsState.crt);
         document.body.classList.toggle('lite-effects', !settingsState.heavyEffects);
+
+        if (wrap) {
+          if (settingsState.mobile || document.body.classList.contains('cursor-fallback')) {
+            cursorVisible = false;
+            wrap.style.display = 'none';
+          } else {
+            cursorVisible = true;
+            wrap.style.display = 'block';
+            wrap.style.transform = `translate3d(${lastPointerX}px, ${lastPointerY}px, 0)`;
+          }
+        }
 
         const pressHintEl = document.getElementById('wii-press-hint');
         if (pressHintEl) {
@@ -1663,6 +1687,8 @@
       let menuAudio = null;
       let clickAudio = null;
       let launchAudio = null;
+      let menuFallbackTimer = null;
+      let startSequenceFinished = false;
 
       initChannelNoise();
       applySettingsUI();
@@ -1677,11 +1703,16 @@
         }
       });
 
+      let overlayDismissedAt = 0;
+
       function dismissOverlay() {
         const overlay = document.getElementById('wii-press-overlay');
-        if (overlay) {
+        if (overlay && !overlay.classList.contains('hidden')) {
+          overlayDismissedAt = performance.now();
           overlay.classList.add('hidden');
-          overlay.style.display = 'none';
+          setTimeout(() => {
+            overlay.style.display = 'none';
+          }, 260);
         }
       }
 
@@ -1705,37 +1736,98 @@
       setInterval(syncWiiClock, 1000);
       window.addEventListener('focus', syncWiiClock);
 
+      function isTabVisible() {
+        return !document.hidden;
+      }
+
+      function startMenuLoopAudio() {
+        startSequenceFinished = true;
+        if (menuFallbackTimer) {
+          clearTimeout(menuFallbackTimer);
+          menuFallbackTimer = null;
+        }
+        if (!settingsState.music || !menuAudio || !isTabVisible()) return;
+        menuAudio.muted = false;
+        menuAudio.play().catch(() => {});
+      }
+
       try {
         startAudio = new Audio('sfx/start.mp3');
         menuAudio = new Audio('sfx/menu.mp3');
         clickAudio = new Audio('sfx/click.wav');
         launchAudio = new Audio('sfx/launch.wav');
+
+        startAudio.preload = 'auto';
+        menuAudio.preload = 'auto';
+        clickAudio.preload = 'auto';
+        launchAudio.preload = 'auto';
         menuAudio.loop = true;
-        startAudio.addEventListener('ended', () => {
-          if (!settingsState.music || !menuAudio) return;
-          menuAudio.play().catch(() => {});
-        });
+
+        startAudio.addEventListener('ended', startMenuLoopAudio);
+        startAudio.addEventListener('error', startMenuLoopAudio);
       } catch (e) {}
 
       let started = false;
+      let pendingInitialPlayback = false;
+
+      function playInitialMusic() {
+        if (!settingsState.music || !isTabVisible()) {
+          pendingInitialPlayback = true;
+          return;
+        }
+        pendingInitialPlayback = false;
+
+        if (startAudio) {
+          startAudio.muted = false;
+          startAudio.currentTime = 0;
+          startAudio.play()
+            .then(() => {
+              const durationMs = Number.isFinite(startAudio.duration) && startAudio.duration > 0
+                ? Math.ceil(startAudio.duration * 1000) + 150
+                : 3500;
+              menuFallbackTimer = setTimeout(() => {
+                if (menuAudio && menuAudio.paused && isTabVisible()) {
+                  startMenuLoopAudio();
+                }
+              }, durationMs);
+            })
+            .catch(() => {
+              startMenuLoopAudio();
+            });
+        } else {
+          startMenuLoopAudio();
+        }
+      }
 
       function syncAudioState() {
+        const canPlayMusic = settingsState.music && isTabVisible();
+
         if (startAudio) {
           try {
             startAudio.muted = !settingsState.music;
-            if (!settingsState.music) startAudio.pause();
+            if (!canPlayMusic) {
+              if (!startAudio.paused) startAudio.pause();
+            } else if (started && !startSequenceFinished && !startAudio.ended && startAudio.paused && startAudio.currentTime > 0) {
+              startAudio.play().catch(() => {});
+            }
           } catch (e) {}
         }
+
         if (menuAudio) {
           try {
             menuAudio.muted = !settingsState.music;
-            if (!settingsState.music) {
-              menuAudio.pause();
-            } else if (started && menuAudio.paused && (!startAudio || startAudio.ended || startAudio.paused)) {
+            if (!canPlayMusic) {
+              if (!menuAudio.paused) menuAudio.pause();
+            } else if (started && startSequenceFinished && menuAudio.paused) {
               menuAudio.play().catch(() => {});
             }
           } catch (e) {}
         }
+
+        if (canPlayMusic && started && pendingInitialPlayback) {
+          playInitialMusic();
+        }
+
         if (clickAudio) {
           try {
             clickAudio.muted = !settingsState.sfx;
@@ -1748,8 +1840,16 @@
         }
       }
 
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && menuFallbackTimer) {
+          clearTimeout(menuFallbackTimer);
+          menuFallbackTimer = null;
+        }
+        syncAudioState();
+      });
+
       function playClick() {
-        if (!settingsState.sfx || !clickAudio) return;
+        if (!settingsState.sfx || !clickAudio || !isTabVisible()) return;
         try {
           clickAudio.currentTime = 0;
           clickAudio.play().catch(() => {});
@@ -1757,40 +1857,91 @@
       }
 
       function playLaunch() {
-        if (!settingsState.sfx || !launchAudio) return;
+        if (!settingsState.sfx || !launchAudio || !isTabVisible()) return;
         try {
           launchAudio.currentTime = 0;
           launchAudio.play().catch(() => {});
         } catch (e) {}
       }
 
-      function startMenuOnce() {
-        if (started) return;
-        started = true;
-        dismissOverlay();
-        if (!settingsState.music) return;
-        if (startAudio) {
-          startAudio.play().catch(() => {
-            if (menuAudio) menuAudio.play().catch(() => {});
-          });
-        }
+      function unlockMobileAudio() {
+        [menuAudio, clickAudio, launchAudio].forEach((audio) => {
+          if (!audio) return;
+          try {
+            const wasMuted = audio.muted;
+            audio.muted = true;
+            const p = audio.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                audio.pause();
+                audio.currentTime = 0;
+                audio.muted = wasMuted;
+              }).catch(() => {
+                audio.muted = wasMuted;
+              });
+            }
+          } catch (e) {}
+        });
       }
 
+      function startMenuOnce() {
+        if (started) return;
+        // Если вкладка открыта в фоне — не запускаем музыку, пока пользователь на неё не переключится
+        if (!isTabVisible()) {
+          pendingInitialPlayback = true;
+          return;
+        }
+        started = true;
+        dismissOverlay();
+
+        if (!settingsState.music) return;
+
+        unlockMobileAudio();
+        playInitialMusic();
+      }
+
+      const pressOverlay = document.getElementById('wii-press-overlay');
       const okBtn = document.getElementById('wii-press-ok-btn');
-      if (okBtn) {
-        okBtn.addEventListener('click', (e) => {
+
+      if (pressOverlay) {
+        pressOverlay.addEventListener('click', (e) => {
+          e.preventDefault();
           e.stopPropagation();
           startMenuOnce();
           playClick();
         });
       }
 
+      if (okBtn) {
+        okBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          startMenuOnce();
+          playClick();
+        });
+      }
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let pointerMovedTooFar = false;
+
       window.addEventListener('pointerdown', (e) => {
+        touchStartX = e.clientX;
+        touchStartY = e.clientY;
+        pointerMovedTooFar = false;
+
         if (!started) {
           startMenuOnce();
+          return;
         }
         if (!e.target.closest('a.wii-channel')) {
           playClick();
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (Math.hypot(e.clientX - touchStartX, e.clientY - touchStartY) > 12) {
+          pointerMovedTooFar = true;
         }
       });
 
@@ -1828,6 +1979,12 @@
 
       document.querySelectorAll('a.wii-channel').forEach((channelLink) => {
         channelLink.addEventListener('click', (e) => {
+          if (!started || performance.now() - overlayDismissedAt < 450 || pointerMovedTooFar) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+
           if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           const href = channelLink.getAttribute('href');
           if (!href || isLaunchingChannel) return;
@@ -1838,7 +1995,7 @@
 
           if (channelLink.classList.contains('radiohead-channel')) {
             if (radioheadModal) radioheadModal.classList.add('open');
-            if (aiPromptInput) setTimeout(() => aiPromptInput.focus(), 50);
+            if (aiPromptInput && !settingsState.mobile) setTimeout(() => aiPromptInput.focus(), 50);
             isLaunchingChannel = false;
             return;
           }
@@ -1939,7 +2096,7 @@
           try {
             const res = await fetch(RADIOHEAD_API_URL, {
               method: 'POST',
-              headers: { "Content-Type": "text/plain" },
+              headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 prompt,
                 max_new_tokens: maxTokens,
@@ -1953,7 +2110,7 @@
 
             const data = await res.json();
             if (pendingTextEl) {
-              pendingTextEl.textContent = data.output || '(пустой ответ)';
+              pendingTextEl.textContent = data.output || data.generated_text || '(пустой ответ)';
             }
           } catch (err) {
             if (pendingTextEl) {
@@ -1970,54 +2127,54 @@
       }
 
       // Кастомный курсор Wiimote
-      const wrap = document.getElementById('wiimote-cursor-wrap');
-      const img = document.getElementById('wiimote-cursor-img');
       if (wrap && img) {
         img.addEventListener('error', () => {
           document.body.classList.add('cursor-fallback');
           wrap.style.display = 'none';
         });
 
-        let mouseX = -100, mouseY = -100;
-        let lastX = -100;
+        let lastX = lastPointerX;
         let targetAngle = 0;
         let currentAngle = 0;
         let recoilScale = 1;
         let recoilY = 0;
-        let isVisible = false;
 
         window.addEventListener('pointermove', (e) => {
-          if (e.pointerType === 'touch' || settingsState.mobile || document.body.classList.contains('cursor-fallback')) {
+          lastPointerX = e.clientX;
+          lastPointerY = e.clientY;
+
+          if (settingsState.mobile || document.body.classList.contains('cursor-fallback')) {
+            cursorVisible = false;
             wrap.style.display = 'none';
             return;
           }
-          if (!isVisible) {
-            isVisible = true;
+          if (!cursorVisible) {
+            cursorVisible = true;
             wrap.style.display = 'block';
             lastX = e.clientX;
           }
-          mouseX = e.clientX;
-          mouseY = e.clientY;
-          const deltaX = mouseX - lastX;
+          const deltaX = lastPointerX - lastX;
           targetAngle = Math.max(-25, Math.min(25, deltaX * 1.1));
-          lastX = mouseX;
+          lastX = lastPointerX;
         });
 
         document.addEventListener('mouseleave', () => {
-          isVisible = false;
+          cursorVisible = false;
           wrap.style.display = 'none';
         });
 
         window.addEventListener('pointerdown', (e) => {
-          if (e.pointerType === 'touch' || !settingsState.heavyEffects) return;
+          lastPointerX = e.clientX;
+          lastPointerY = e.clientY;
+          if (settingsState.mobile || !settingsState.heavyEffects) return;
           recoilScale = 0.82;
           recoilY = 5;
         });
 
         function animateWiimote(time) {
-          if (isVisible && !settingsState.mobile && !document.body.classList.contains('cursor-fallback')) {
+          if (cursorVisible && !settingsState.mobile && !document.body.classList.contains('cursor-fallback')) {
             if (!settingsState.heavyEffects) {
-              wrap.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+              wrap.style.transform = `translate3d(${lastPointerX}px, ${lastPointerY}px, 0)`;
               img.style.transform = 'none';
             } else {
               const tremorX = Math.sin(time * 0.011) * 1.3 + Math.cos(time * 0.023) * 0.7;
@@ -2030,7 +2187,7 @@
               recoilScale += (1 - recoilScale) * 0.22;
               recoilY += (0 - recoilY) * 0.22;
 
-              wrap.style.transform = `translate3d(${mouseX + tremorX}px, ${mouseY + tremorY + recoilY}px, 0)`;
+              wrap.style.transform = `translate3d(${lastPointerX + tremorX}px, ${lastPointerY + tremorY + recoilY}px, 0)`;
               img.style.transform = `rotate(${currentAngle + tremorAngle}deg) scale(${recoilScale})`;
             }
           }
@@ -2060,7 +2217,9 @@
         });
       }
       if (toggleMobileBtn) {
-        toggleMobileBtn.addEventListener('click', () => {
+        toggleMobileBtn.addEventListener('click', (e) => {
+          lastPointerX = e.clientX || lastPointerX;
+          lastPointerY = e.clientY || lastPointerY;
           settingsState.mobile = !settingsState.mobile;
           mobileManualOverride = settingsState.mobile;
           applySettingsUI();
@@ -2447,4 +2606,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
