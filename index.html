@@ -1642,34 +1642,66 @@
       let clickAudio = null;
       let launchAudio = null;
       let started = false;
+      let musicPlaying = false;
       let pendingMusicResume = false;
       let overlayDismissedAt = 0;
 
       function isTabFocusedForMusic() {
-        return !document.hidden && (typeof document.hasFocus !== 'function' || document.hasFocus());
+        return !document.hidden;
       }
 
-      function startOrResumeMusic() {
-        if (!started || !settingsState.music) return;
+      function tryPlayAudio(audioEl) {
+        if (!audioEl || !settingsState.music || !isTabFocusedForMusic()) {
+          return Promise.resolve(false);
+        }
+        try {
+          audioEl.muted = false;
+          const res = audioEl.play();
+          if (res && typeof res.then === 'function') {
+            return res
+              .then(() => {
+                musicPlaying = true;
+                pendingMusicResume = false;
+                return true;
+              })
+              .catch(() => {
+                pendingMusicResume = true;
+                return false;
+              });
+          }
+          const ok = !audioEl.paused;
+          if (ok) {
+            musicPlaying = true;
+            pendingMusicResume = false;
+          } else {
+            pendingMusicResume = true;
+          }
+          return Promise.resolve(ok);
+        } catch (e) {
+          pendingMusicResume = true;
+          return Promise.resolve(false);
+        }
+      }
+
+      async function startOrResumeMusic() {
+        if (!settingsState.music) return;
         if (!isTabFocusedForMusic()) {
           pendingMusicResume = true;
           return;
         }
-        pendingMusicResume = false;
+
         if (startAudio && !startAudio.ended && startAudio.currentTime > 0 && startAudio.paused) {
-          startAudio.play().catch(() => {});
+          await tryPlayAudio(startAudio);
           return;
         }
+
         if (startAudio && startAudio.currentTime === 0 && !startAudio.ended) {
-          startAudio.play().catch(() => {
-            if (menuAudio && menuAudio.paused) {
-              menuAudio.play().catch(() => {});
-            }
-          });
-          return;
+          const startedOk = await tryPlayAudio(startAudio);
+          if (startedOk) return;
         }
+
         if (menuAudio && menuAudio.paused) {
-          menuAudio.play().catch(() => {});
+          await tryPlayAudio(menuAudio);
         }
       }
 
@@ -1681,8 +1713,9 @@
             startAudio.muted = !settingsState.music;
             if (!allowMusic) {
               startAudio.pause();
+              musicPlaying = false;
             } else if (started && !startAudio.ended && startAudio.currentTime > 0 && startAudio.paused) {
-              startAudio.play().catch(() => {});
+              tryPlayAudio(startAudio);
             }
           } catch (e) {}
         }
@@ -1692,17 +1725,18 @@
             menuAudio.muted = !settingsState.music;
             if (!allowMusic) {
               menuAudio.pause();
+              musicPlaying = false;
             } else if (
               started &&
               menuAudio.paused &&
               (!startAudio || startAudio.ended || (startAudio.currentTime === 0 && startAudio.paused))
             ) {
-              menuAudio.play().catch(() => {});
+              tryPlayAudio(menuAudio);
             }
           } catch (e) {}
         }
 
-        if (allowMusic && pendingMusicResume) {
+        if (allowMusic && (pendingMusicResume || (started && !musicPlaying))) {
           startOrResumeMusic();
         }
 
@@ -1827,10 +1861,30 @@
         menuAudio = new Audio('sfx/menu.mp3');
         clickAudio = new Audio('sfx/click.wav');
         launchAudio = new Audio('sfx/launch.wav');
+        startAudio.preload = 'auto';
+        menuAudio.preload = 'auto';
         menuAudio.loop = true;
+
+        startAudio.addEventListener('playing', () => {
+          musicPlaying = true;
+          pendingMusicResume = false;
+        });
+        menuAudio.addEventListener('playing', () => {
+          musicPlaying = true;
+          pendingMusicResume = false;
+        });
+        startAudio.addEventListener('pause', () => {
+          if (menuAudio && menuAudio.paused) musicPlaying = false;
+        });
+        menuAudio.addEventListener('pause', () => {
+          if (startAudio && startAudio.paused) musicPlaying = false;
+        });
         startAudio.addEventListener('ended', () => {
-          if (!settingsState.music || !menuAudio || !isTabFocusedForMusic()) return;
-          menuAudio.play().catch(() => {});
+          if (!settingsState.music || !menuAudio || !isTabFocusedForMusic()) {
+            musicPlaying = false;
+            return;
+          }
+          tryPlayAudio(menuAudio);
         });
       } catch (e) {}
 
@@ -1843,7 +1897,6 @@
 
       window.addEventListener('blur', () => {
         pendingMusicResume = true;
-        syncAudioState();
       });
 
       window.addEventListener('focus', () => {
@@ -1867,7 +1920,6 @@
       }
 
       function startMenuOnce() {
-        if (started) return;
         started = true;
         dismissOverlay();
         if (!settingsState.music) return;
@@ -1889,10 +1941,8 @@
         pressOverlayEl.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          if (!started) {
-            startMenuOnce();
-            playClick();
-          }
+          startMenuOnce();
+          playClick();
         });
       }
 
@@ -1902,6 +1952,9 @@
           playClick();
           return;
         }
+        if (settingsState.music && (!musicPlaying || pendingMusicResume)) {
+          startOrResumeMusic();
+        }
         if (!e.target.closest('a.wii-channel')) {
           playClick();
         }
@@ -1910,6 +1963,8 @@
       window.addEventListener('keydown', () => {
         if (!started) {
           startMenuOnce();
+        } else if (settingsState.music && (!musicPlaying || pendingMusicResume)) {
+          startOrResumeMusic();
         }
       });
 
