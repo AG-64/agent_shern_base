@@ -40,15 +40,6 @@
       );
     }
 
-    html.mobile-scroll,
-    body.mobile-mode {
-      overflow-y: auto !important;
-      overflow-x: hidden !important;
-      height: auto !important;
-      min-height: 100dvh;
-      -webkit-overflow-scrolling: touch;
-    }
-
     body.lite-effects .wii-channel::before,
     body.lite-effects .wii-channel::after,
     body.lite-effects .wii-channel .channel-noise-canvas {
@@ -1040,24 +1031,31 @@
     }
 
     /* ==================== МОБИЛЬНЫЙ РЕЖИМ ==================== */
+    html.mobile-scroll,
+    body.mobile-mode {
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      height: auto !important;
+      min-height: 100dvh;
+      -webkit-overflow-scrolling: touch;
+    }
+
     body.mobile-mode #wiimote-cursor-wrap {
       display: none !important;
     }
 
     body.mobile-mode .wii-screen {
-      display: block;
       min-height: 100dvh;
       height: auto;
-      padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     }
 
     body.mobile-mode .wii-grid {
-      display: grid;
       grid-template-columns: repeat(2, 1fr);
       grid-template-rows: auto;
-      padding: 14px 14px 20px;
+      padding: 14px 14px 18px;
       gap: 12px;
-      height: auto;
+      flex: none;
     }
 
     body.mobile-mode .wii-channel {
@@ -1532,21 +1530,24 @@
       const SUPABASE_ANON_KEY = 'sb_publishable_x6-IrT-Wb-mOjPOeGyeEmw__-Yw0u3T';
       const RADIOHEAD_API_URL = 'https://185.155.19.224:25565/api/generate';
 
-      const isSupabaseConfigured =
-        SUPABASE_URL.startsWith('https://') &&
-        SUPABASE_ANON_KEY &&
-        SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY' &&
-        typeof window.supabase !== 'undefined';
-
-      const sb = isSupabaseConfigured
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-        : null;
+      let sb = null;
+      try {
+        if (
+          SUPABASE_URL.startsWith('https://') &&
+          SUPABASE_ANON_KEY &&
+          SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY' &&
+          typeof window.supabase !== 'undefined'
+        ) {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+      } catch (e) {
+        sb = null;
+      }
 
       function detectMobileDevice() {
         const isSmallScreen = window.innerWidth <= 820;
-        const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
         const isMobileUA = /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent);
-        return isSmallScreen || isCoarsePointer || isMobileUA;
+        return isSmallScreen || isMobileUA;
       }
 
       let mobileManualOverride = null;
@@ -1558,6 +1559,39 @@
         music: true,
         sfx: true
       };
+
+      // Состояние курсора Wiimote в единой области видимости
+      const wrap = document.getElementById('wiimote-cursor-wrap');
+      const img = document.getElementById('wiimote-cursor-img');
+      let mouseX = -100;
+      let mouseY = -100;
+      let lastX = -100;
+      let targetAngle = 0;
+      let currentAngle = 0;
+      let recoilScale = 1;
+      let recoilY = 0;
+      let isCursorVisible = false;
+
+      function canShowCustomCursor() {
+        return Boolean(
+          wrap &&
+          img &&
+          !settingsState.mobile &&
+          !document.body.classList.contains('cursor-fallback')
+        );
+      }
+
+      function syncCursorVisibility() {
+        if (!wrap) return;
+        if (!canShowCustomCursor()) {
+          isCursorVisible = false;
+          wrap.style.display = 'none';
+          return;
+        }
+        if (isCursorVisible && mouseX >= 0 && mouseY >= 0) {
+          wrap.style.display = 'block';
+        }
+      }
 
       let noiseTimer = null;
       const noiseCanvases = [];
@@ -1579,8 +1613,8 @@
         noiseCanvases.forEach((canvas) => {
           const ctx = canvas.getContext('2d');
           if (!ctx) return;
-          const img = ctx.createImageData(canvas.width, canvas.height);
-          const data = img.data;
+          const imgData = ctx.createImageData(canvas.width, canvas.height);
+          const data = imgData.data;
           for (let i = 0; i < data.length; i += 4) {
             const v = (Math.random() * 255) | 0;
             data[i] = v;
@@ -1588,7 +1622,7 @@
             data[i + 2] = v;
             data[i + 3] = 28;
           }
-          ctx.putImageData(img, 0, 0);
+          ctx.putImageData(imgData, 0, 0);
         });
       }
 
@@ -1603,27 +1637,91 @@
         }
       }
 
-      const wrap = document.getElementById('wiimote-cursor-wrap');
-      const img = document.getElementById('wiimote-cursor-img');
-      let mouseX = -100;
-      let mouseY = -100;
-      let isVisible = false;
+      let startAudio = null;
+      let menuAudio = null;
+      let clickAudio = null;
+      let launchAudio = null;
+      let started = false;
+      let pendingMusicResume = false;
+
+      function isTabFocusedForMusic() {
+        return !document.hidden && (typeof document.hasFocus !== 'function' || document.hasFocus());
+      }
+
+      function startOrResumeMusic() {
+        if (!started || !settingsState.music) return;
+        if (!isTabFocusedForMusic()) {
+          pendingMusicResume = true;
+          return;
+        }
+        pendingMusicResume = false;
+        if (startAudio && !startAudio.ended && startAudio.currentTime > 0 && startAudio.paused) {
+          startAudio.play().catch(() => {});
+          return;
+        }
+        if (startAudio && startAudio.currentTime === 0 && !startAudio.ended) {
+          startAudio.play().catch(() => {
+            if (menuAudio && menuAudio.paused) {
+              menuAudio.play().catch(() => {});
+            }
+          });
+          return;
+        }
+        if (menuAudio && menuAudio.paused) {
+          menuAudio.play().catch(() => {});
+        }
+      }
+
+      function syncAudioState() {
+        const allowMusic = settingsState.music && isTabFocusedForMusic();
+
+        if (startAudio) {
+          try {
+            startAudio.muted = !settingsState.music;
+            if (!allowMusic) {
+              startAudio.pause();
+            } else if (started && !startAudio.ended && startAudio.currentTime > 0 && startAudio.paused) {
+              startAudio.play().catch(() => {});
+            }
+          } catch (e) {}
+        }
+
+        if (menuAudio) {
+          try {
+            menuAudio.muted = !settingsState.music;
+            if (!allowMusic) {
+              menuAudio.pause();
+            } else if (
+              started &&
+              menuAudio.paused &&
+              (!startAudio || startAudio.ended || (startAudio.currentTime === 0 && startAudio.paused))
+            ) {
+              menuAudio.play().catch(() => {});
+            }
+          } catch (e) {}
+        }
+
+        if (allowMusic && pendingMusicResume) {
+          startOrResumeMusic();
+        }
+
+        if (clickAudio) {
+          try {
+            clickAudio.muted = !settingsState.sfx;
+          } catch (e) {}
+        }
+        if (launchAudio) {
+          try {
+            launchAudio.muted = !settingsState.sfx;
+          } catch (e) {}
+        }
+      }
 
       function applySettingsUI() {
         document.documentElement.classList.toggle('mobile-scroll', settingsState.mobile);
         document.body.classList.toggle('mobile-mode', settingsState.mobile);
         document.body.classList.toggle('no-crt', !settingsState.crt);
         document.body.classList.toggle('lite-effects', !settingsState.heavyEffects);
-
-        if (wrap) {
-          if (settingsState.mobile || document.body.classList.contains('cursor-fallback')) {
-            isVisible = false;
-            wrap.style.display = 'none';
-          } else if (mouseX >= 0 && mouseY >= 0) {
-            isVisible = true;
-            wrap.style.display = 'block';
-          }
-        }
 
         const pressHintEl = document.getElementById('wii-press-hint');
         if (pressHintEl) {
@@ -1666,6 +1764,7 @@
           sfxBtn.classList.toggle('off', !settingsState.sfx);
         }
 
+        syncCursorVisibility();
         syncAudioState();
         syncNoiseLoop();
       }
@@ -1680,11 +1779,6 @@
       `;
       document.head.appendChild(extraStyle);
 
-      let startAudio = null;
-      let menuAudio = null;
-      let clickAudio = null;
-      let launchAudio = null;
-
       initChannelNoise();
       applySettingsUI();
 
@@ -1698,16 +1792,11 @@
         }
       });
 
-      let overlayClosedAt = 0;
-
       function dismissOverlay() {
         const overlay = document.getElementById('wii-press-overlay');
-        if (overlay && !overlay.classList.contains('hidden')) {
-          overlayClosedAt = performance.now();
+        if (overlay) {
           overlay.classList.add('hidden');
-          setTimeout(() => {
-            overlay.style.display = 'none';
-          }, 220);
+          overlay.style.display = 'none';
         }
       }
 
@@ -1738,76 +1827,29 @@
         launchAudio = new Audio('sfx/launch.wav');
         menuAudio.loop = true;
         startAudio.addEventListener('ended', () => {
-          if (!settingsState.music || !menuAudio || document.hidden) return;
+          if (!settingsState.music || !menuAudio || !isTabFocusedForMusic()) return;
           menuAudio.play().catch(() => {});
         });
       } catch (e) {}
 
-      let started = false;
-      let startRequestedWhileHidden = false;
-
-      function beginMusicPlayback() {
-        if (!settingsState.music || document.hidden) return;
-        startRequestedWhileHidden = false;
-        if (startAudio && !startAudio.ended && startAudio.currentTime > 0 && startAudio.paused) {
-          startAudio.play().catch(() => {});
-          return;
-        }
-        if (startAudio && startAudio.currentTime === 0) {
-          startAudio.play().catch(() => {
-            if (menuAudio) menuAudio.play().catch(() => {});
-          });
-          return;
-        }
-        if (menuAudio && menuAudio.paused) {
-          menuAudio.play().catch(() => {});
-        }
-      }
-
-      function syncAudioState() {
-        const allowMusic = settingsState.music && !document.hidden;
-
-        if (startAudio) {
-          try {
-            startAudio.muted = !settingsState.music;
-            if (!allowMusic) {
-              startAudio.pause();
-            } else if (started && !startAudio.ended && startAudio.currentTime > 0 && startAudio.paused) {
-              startAudio.play().catch(() => {});
-            }
-          } catch (e) {}
-        }
-        if (menuAudio) {
-          try {
-            menuAudio.muted = !settingsState.music;
-            if (!allowMusic) {
-              menuAudio.pause();
-            } else if (started && menuAudio.paused && (!startAudio || startAudio.ended || startAudio.paused)) {
-              menuAudio.play().catch(() => {});
-            }
-          } catch (e) {}
-        }
-        if (allowMusic && startRequestedWhileHidden) {
-          beginMusicPlayback();
-        }
-        if (clickAudio) {
-          try {
-            clickAudio.muted = !settingsState.sfx;
-          } catch (e) {}
-        }
-        if (launchAudio) {
-          try {
-            launchAudio.muted = !settingsState.sfx;
-          } catch (e) {}
-        }
-      }
-
       document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          pendingMusicResume = true;
+        }
+        syncAudioState();
+      });
+
+      window.addEventListener('blur', () => {
+        pendingMusicResume = true;
+        syncAudioState();
+      });
+
+      window.addEventListener('focus', () => {
         syncAudioState();
       });
 
       function playClick() {
-        if (!settingsState.sfx || !clickAudio || document.hidden) return;
+        if (!settingsState.sfx || !clickAudio || !isTabFocusedForMusic()) return;
         try {
           clickAudio.currentTime = 0;
           clickAudio.play().catch(() => {});
@@ -1815,7 +1857,7 @@
       }
 
       function playLaunch() {
-        if (!settingsState.sfx || !launchAudio || document.hidden) return;
+        if (!settingsState.sfx || !launchAudio || !isTabFocusedForMusic()) return;
         try {
           launchAudio.currentTime = 0;
           launchAudio.play().catch(() => {});
@@ -1827,11 +1869,7 @@
         started = true;
         dismissOverlay();
         if (!settingsState.music) return;
-        if (document.hidden) {
-          startRequestedWhileHidden = true;
-          return;
-        }
-        beginMusicPlayback();
+        startOrResumeMusic();
       }
 
       const okBtn = document.getElementById('wii-press-ok-btn');
@@ -1886,12 +1924,6 @@
 
       document.querySelectorAll('a.wii-channel').forEach((channelLink) => {
         channelLink.addEventListener('click', (e) => {
-          if (performance.now() - overlayClosedAt < 350) {
-            e.preventDefault();
-            e.stopPropagation();
-            return;
-          }
-
           if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           const href = channelLink.getAttribute('href');
           if (!href || isLaunchingChannel) return;
@@ -2037,48 +2069,51 @@
       if (wrap && img) {
         img.addEventListener('error', () => {
           document.body.classList.add('cursor-fallback');
+          isCursorVisible = false;
           wrap.style.display = 'none';
         });
 
-        let lastX = -100;
-        let targetAngle = 0;
-        let currentAngle = 0;
-        let recoilScale = 1;
-        let recoilY = 0;
-
         window.addEventListener('pointermove', (e) => {
-          if (e.pointerType === 'touch' || settingsState.mobile || document.body.classList.contains('cursor-fallback')) {
-            isVisible = false;
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+
+          if (e.pointerType === 'touch' || !canShowCustomCursor()) {
+            isCursorVisible = false;
             wrap.style.display = 'none';
             return;
           }
-          if (!isVisible) {
-            isVisible = true;
-            wrap.style.display = 'block';
+
+          if (!isCursorVisible) {
+            isCursorVisible = true;
             lastX = e.clientX;
           }
-          mouseX = e.clientX;
-          mouseY = e.clientY;
+          wrap.style.display = 'block';
+
           const deltaX = mouseX - lastX;
           targetAngle = Math.max(-25, Math.min(25, deltaX * 1.1));
           lastX = mouseX;
         });
 
         document.addEventListener('mouseleave', () => {
-          isVisible = false;
+          isCursorVisible = false;
           wrap.style.display = 'none';
         });
 
         window.addEventListener('pointerdown', (e) => {
-          if (e.pointerType === 'touch' || settingsState.mobile || !settingsState.heavyEffects) return;
+          if (e.pointerType === 'touch' || !canShowCustomCursor()) return;
           mouseX = e.clientX;
           mouseY = e.clientY;
-          recoilScale = 0.82;
-          recoilY = 5;
+          isCursorVisible = true;
+          wrap.style.display = 'block';
+          if (settingsState.heavyEffects) {
+            recoilScale = 0.82;
+            recoilY = 5;
+          }
         });
 
         function animateWiimote(time) {
-          if (isVisible && !settingsState.mobile && !document.body.classList.contains('cursor-fallback')) {
+          if (isCursorVisible && canShowCustomCursor()) {
+            wrap.style.display = 'block';
             if (!settingsState.heavyEffects) {
               wrap.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
               img.style.transform = 'none';
@@ -2096,6 +2131,8 @@
               wrap.style.transform = `translate3d(${mouseX + tremorX}px, ${mouseY + tremorY + recoilY}px, 0)`;
               img.style.transform = `rotate(${currentAngle + tremorAngle}deg) scale(${recoilScale})`;
             }
+          } else {
+            wrap.style.display = 'none';
           }
           requestAnimationFrame(animateWiimote);
         }
@@ -2124,8 +2161,13 @@
       }
       if (toggleMobileBtn) {
         toggleMobileBtn.addEventListener('click', () => {
-          settingsState.mobile = !settingsState.mobile;
-          mobileManualOverride = settingsState.mobile;
+          const nextMobile = !settingsState.mobile;
+          settingsState.mobile = nextMobile;
+          mobileManualOverride = nextMobile;
+          if (!nextMobile && mouseX >= 0 && mouseY >= 0 && !document.body.classList.contains('cursor-fallback')) {
+            isCursorVisible = true;
+            lastX = mouseX;
+          }
           applySettingsUI();
         });
       }
@@ -2145,6 +2187,9 @@
         toggleMusicBtn.addEventListener('click', () => {
           settingsState.music = !settingsState.music;
           applySettingsUI();
+          if (settingsState.music && started) {
+            startOrResumeMusic();
+          }
         });
       }
       if (toggleSfxBtn) {
@@ -2278,7 +2323,11 @@
       }
 
       function syncSession() {
-        currentUserNick = localStorage.getItem(LOCAL_SESSION_KEY) || '';
+        try {
+          currentUserNick = localStorage.getItem(LOCAL_SESSION_KEY) || '';
+        } catch (e) {
+          currentUserNick = '';
+        }
         updateAccountUI();
       }
 
